@@ -4,16 +4,16 @@ import Reveal from "./components/Reveal.jsx";
 import StickyWhatsApp from "./components/StickyWhatsApp.jsx";
 import ContactForm from "./components/ContactForm.jsx";
 import { useReveal } from "./hooks/useReveal.js";
+import { SITE, ROLES, STATS, MARQUEE, PROJECTS, FILTERS, SKILLS, EXPERIENCE, EDUCATION, PROCESS_STEPS } from "./data.js";
 
 const NAV_LINKS = [
   { href: "#about", label: "About" },
   { href: "#skills", label: "Skills" },
   { href: "#projects", label: "Projects" },
+  { href: "#experience", label: "Journey" },
   { href: "#process", label: "Process" },
-  { href: "#testimonials", label: "Testimonials" },
 ];
 
-const ROLES = ["Full-Stack Developer", "UI/UX Designer", "Web Designer", "Graphic Designer"];
 const NAV_OFFSET = 84;
 
 const prefersReducedMotion = () =>
@@ -238,7 +238,7 @@ function Hero() {
       <div className="glow-orb glow-orb--teal" aria-hidden="true" />
       <div className="glow-orb glow-orb--magenta" aria-hidden="true" />
 
-      <div className="max-w-6xl mx-auto px-6 lg:px-8 grid lg:grid-cols-[1.15fr,0.85fr] gap-16 items-center">
+      <div className="max-w-6xl mx-auto px-6 lg:px-8 grid lg:grid-cols-[1.15fr_0.85fr] gap-16 items-center">
         <Reveal type="up">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-surface/60 px-4 py-1.5 text-xs text-fg-dim mb-7">
             <span className="relative flex w-2 h-2">
@@ -259,8 +259,8 @@ function Hero() {
           </p>
 
           <p className="mt-6 max-w-lg text-fg-dim leading-relaxed">
-            I design and build fast, accessible products end-to-end — from Figma wireframes to production Django
-            deployments. Recent work spans learning platforms, mobile apps, and brand systems.
+            I craft visually striking interfaces, custom graphic branding and scalable web applications, powered by
+            intelligent, data-driven systems. Recent work spans learning platforms, mobile apps and online stores.
           </p>
 
           <div className="mt-9 flex flex-wrap items-center gap-4">
@@ -278,30 +278,40 @@ function Hero() {
             >
               Start a project
             </a>
+            <a
+              href={SITE.cv}
+              download="Raja_Salman_Nadeem_CV.pdf"
+              className="btn-magnetic inline-flex items-center gap-2 rounded-full px-5 py-3.5 text-sm font-medium text-fg-dim hover:text-brand-teal transition-colors duration-300"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" /></svg>
+              Download CV
+            </a>
           </div>
 
           <div className="mt-12 grid grid-cols-3 max-w-sm gap-6 border-t border-white/8 pt-8">
-            <div>
-              <p className="font-display text-2xl font-semibold text-fg"><Counter target={4} /></p>
-              <p className="text-xs text-fg-faint mt-1">Years experience</p>
-            </div>
-            <div>
-              <p className="font-display text-2xl font-semibold text-fg"><Counter target={40} /></p>
-              <p className="text-xs text-fg-faint mt-1">Projects delivered</p>
-            </div>
-            <div>
-              <p className="font-display text-2xl font-semibold text-fg"><Counter target={30} /></p>
-              <p className="text-xs text-fg-faint mt-1">Happy clients</p>
-            </div>
+            {STATS.map((st) => (
+              <div key={st.label}>
+                <p className="font-display text-2xl font-semibold text-fg"><Counter target={st.target} suffix={st.suffix} /></p>
+                <p className="text-xs text-fg-faint mt-1">{st.label}</p>
+              </div>
+            ))}
           </div>
         </Reveal>
 
         <Reveal type="fade" delay={150} className="relative mx-auto w-full max-w-sm aspect-square">
           <div className="hero-ring absolute inset-0 rounded-full" aria-hidden="true" />
           <div className="absolute inset-[14%] rounded-full bg-surface border border-white/10 grid place-items-center overflow-hidden shadow-2xl">
-            <span className="font-display text-6xl font-semibold bg-grad-accent bg-clip-text text-transparent">RSN</span>
+            <span className="absolute font-display text-6xl font-semibold bg-grad-accent bg-clip-text text-transparent" aria-hidden="true">RSN</span>
+            <img
+              src={SITE.photo}
+              alt="Raja Salman Nadeem"
+              width="400" height="400"
+              fetchpriority="high"
+              className="relative w-full h-full object-cover object-top"
+              onError={(e) => { e.currentTarget.style.display = "none"; }}
+            />
           </div>
-          <div className="float-badge float-badge--1 hidden sm:flex" style={{ top: "6%", left: "-8%" }}>React</div>
+          <div className="float-badge float-badge--1 hidden sm:flex" style={{ top: "6%", left: "-8%" }}>Python</div>
           <div className="float-badge float-badge--2 hidden sm:flex" style={{ bottom: "12%", left: "-10%" }}>Django</div>
           <div className="float-badge float-badge--3 hidden sm:flex" style={{ top: "38%", right: "-12%" }}>Figma</div>
         </Reveal>
@@ -337,6 +347,11 @@ function About() {
             Lately I've been building learning platforms, service-delivery apps, and the kind of small business
             tools that save someone an afternoon of spreadsheet work every week.
           </p>
+          <dl className="mt-8 grid grid-cols-1 gap-3 text-sm max-w-md">
+            <div className="fact"><dt>Based in</dt><dd>{SITE.location}</dd></div>
+            <div className="fact"><dt>Studying</dt><dd>BS Data Science, DHA Suffa University</dd></div>
+            <div className="fact"><dt>Focus</dt><dd>Full-stack web · UI/UX · AI</dd></div>
+          </dl>
           <a
             href="#contact"
             onClick={(e) => { e.preventDefault(); smoothScrollTo("#contact"); }}
@@ -375,14 +390,46 @@ function About() {
   );
 }
 
+/* ---------------- Tech marquee ---------------- */
+function Marquee() {
+  const items = [...MARQUEE, ...MARQUEE];
+  return (
+    <div className="marquee border-t border-white/6 py-5" aria-hidden="true">
+      <div className="marquee__track">
+        {items.map((t, i) => (
+          <span key={i} className="marquee__item">{t}</span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /* ---------------- Skills ---------------- */
+function SkillBar({ name, level, visible, i }) {
+  return (
+    <li>
+      <div className="flex justify-between text-sm mb-1.5">
+        <span className="text-fg">{name}</span>
+        <span className="font-mono text-xs text-fg-faint">{level}%</span>
+      </div>
+      <div className="skill-track" role="img" aria-label={`${name} ${level} percent`}>
+        <div
+          className="skill-fill"
+          style={{ width: visible ? `${level}%` : "0%", transitionDelay: `${i * 60}ms` }}
+        />
+      </div>
+    </li>
+  );
+}
+
 function SkillGroup({ label, color, items, delay }) {
+  const { ref, visible } = useReveal();
   return (
     <Reveal type="up" delay={delay}>
-      <h3 className="text-xs font-mono uppercase tracking-wider mb-4" style={{ color }}>{label}</h3>
-      <ul className="flex flex-wrap gap-2.5">
-        {items.map((item) => (
-          <li key={item} className="skill-chip">{item}</li>
+      <h3 className="text-xs font-mono uppercase tracking-wider mb-6" style={{ color }}>{label}</h3>
+      <ul ref={ref} className="space-y-5">
+        {items.map(([name, level], i) => (
+          <SkillBar key={name} name={name} level={level} visible={visible} i={i} />
         ))}
       </ul>
     </Reveal>
@@ -394,12 +441,55 @@ function Skills() {
     <section id="skills" className="py-28 border-t border-white/6 bg-surface/40">
       <div className="max-w-6xl mx-auto px-6 lg:px-8">
         <Reveal type="up"><h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight">Tools &amp; technologies</h2></Reveal>
-        <Reveal type="up" delay={80}><p className="mt-4 text-fg-dim max-w-lg">The stack I reach for most, grouped by where it fits in a project.</p></Reveal>
+        <Reveal type="up" delay={80}><p className="mt-4 text-fg-dim max-w-lg">What I reach for most, split between coding and the professional side of a project.</p></Reveal>
 
-        <div className="mt-14 grid md:grid-cols-3 gap-10">
-          <SkillGroup label="Frontend" color="#2dd4c4" delay={0} items={["React", "JavaScript", "Tailwind CSS", "HTML5 & CSS3"]} />
-          <SkillGroup label="Backend" color="#22d3ee" delay={120} items={["Django", "Python", "PostgreSQL", "REST APIs"]} />
-          <SkillGroup label="Design & tools" color="#e23fd1" delay={240} items={["Figma", "Adobe XD", "Git & GitHub", "Cloudinary"]} />
+        <div className="mt-14 grid md:grid-cols-2 gap-x-16 gap-y-12">
+          <SkillGroup label="Coding" color="#2dd4c4" delay={0} items={SKILLS.Coding} />
+          <SkillGroup label="Professional" color="#e23fd1" delay={120} items={SKILLS.Professional} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- Experience & education ---------------- */
+function TimelineItem({ when, title, where, desc, tags, i }) {
+  return (
+    <Reveal type="up" delay={i * 70} as="li" className="timeline__item">
+      <span className="timeline__dot" aria-hidden="true" />
+      <p className="font-mono text-xs text-brand-teal">{when}</p>
+      <h3 className="font-display font-semibold text-lg mt-1">{title}</h3>
+      <p className="text-sm text-fg-faint">{where}</p>
+      <p className="text-sm text-fg-dim mt-3 leading-relaxed">{desc}</p>
+      {tags && (
+        <ul className="flex flex-wrap gap-2 mt-3">
+          {tags.map((t) => <li key={t} className="tag">{t}</li>)}
+        </ul>
+      )}
+    </Reveal>
+  );
+}
+
+function Experience() {
+  return (
+    <section id="experience" className="py-28 border-t border-white/6">
+      <div className="max-w-6xl mx-auto px-6 lg:px-8">
+        <Reveal type="up"><h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight">Experience &amp; education</h2></Reveal>
+        <Reveal type="up" delay={80}><p className="mt-4 text-fg-dim max-w-lg">Freelancing and teaching since 2024, now studying data science alongside.</p></Reveal>
+
+        <div className="mt-14 grid lg:grid-cols-2 gap-14">
+          <div>
+            <h3 className="text-xs font-mono uppercase tracking-wider mb-8 text-brand-teal">Experience</h3>
+            <ol className="timeline">
+              {EXPERIENCE.map((e, i) => <TimelineItem key={e.title + e.when} {...e} i={i} />)}
+            </ol>
+          </div>
+          <div>
+            <h3 className="text-xs font-mono uppercase tracking-wider mb-8 text-brand-magenta">Education</h3>
+            <ol className="timeline timeline--magenta">
+              {EDUCATION.map((e, i) => <TimelineItem key={e.title} {...e} i={i} />)}
+            </ol>
+          </div>
         </div>
       </div>
     </section>
@@ -407,30 +497,51 @@ function Skills() {
 }
 
 /* ---------------- Projects ---------------- */
-function Project({ reverse, tag, tagColor, title, desc, previewLabel, previewGradient, liveUrl, codeUrl }) {
+function ProjectCard({ project, i }) {
+  const ref = useRef(null);
+  const canTilt = typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches && !prefersReducedMotion();
+
+  const onMove = (e) => {
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const x = e.clientX - r.left;
+    const y = e.clientY - r.top;
+    el.style.setProperty("--mx", `${x}px`);
+    el.style.setProperty("--my", `${y}px`);
+    if (canTilt) {
+      const rx = ((y / r.height) - 0.5) * -6;
+      const ry = ((x / r.width) - 0.5) * 6;
+      el.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
+    }
+  };
+  const onLeave = () => { if (ref.current) ref.current.style.transform = ""; };
+
   return (
-    <Reveal type="up" as="article" className="grid lg:grid-cols-2 gap-10 items-center">
-      <div className={`project-frame ${reverse ? "order-1" : "order-2 lg:order-1"}`}>
-        <div className="project-frame__bar"><span /><span /><span /></div>
-        <div className={`project-frame__body ${previewGradient}`} role="img" aria-label={`${title} interface preview`}>
-          <span className="font-display text-fg-faint">{previewLabel}</span>
+    <Reveal type="up" delay={(i % 2) * 90} as="article">
+      <div ref={ref} onMouseMove={onMove} onMouseLeave={onLeave} className="pcard">
+        <div className="pcard__media">
+          <img src={project.image} alt={`${project.title} preview`} loading="lazy" width="900" height="560" />
+          <span className="pcard__cat" style={{ color: project.color }}>{project.category}</span>
         </div>
-      </div>
-      <div className={reverse ? "order-2" : "order-1 lg:order-2"}>
-        <span className="text-xs font-mono uppercase tracking-wider" style={{ color: tagColor }}>{tag}</span>
-        <h3 className="font-display text-2xl font-semibold mt-3">{title}</h3>
-        <p className="mt-3 text-fg-dim leading-relaxed max-w-md">{desc}</p>
-        <div className="mt-5 flex gap-5 text-sm">
-          {liveUrl && (
-            <a href={liveUrl} target="_blank" rel="noopener noreferrer" className="link-underline text-fg font-medium">
-              Live site
-            </a>
-          )}
-          {codeUrl && (
-            <a href={codeUrl} target="_blank" rel="noopener noreferrer" className="link-underline text-fg-dim">
-              Source code
-            </a>
-          )}
+        <div className="p-6">
+          <h3 className="font-display text-xl font-semibold">{project.title}</h3>
+          <p className="mt-2 text-sm text-fg-dim leading-relaxed">{project.desc}</p>
+          <ul className="flex flex-wrap gap-2 mt-4">
+            {project.tags.map((t) => <li key={t} className="tag">{t}</li>)}
+          </ul>
+          <div className="mt-5 flex gap-5 text-sm">
+            {project.live && (
+              <a href={project.live} target="_blank" rel="noopener noreferrer" className="link-underline text-fg font-medium">
+                Live site ↗
+              </a>
+            )}
+            {project.code && (
+              <a href={project.code} target="_blank" rel="noopener noreferrer" className="link-underline text-fg-dim">
+                Source code
+              </a>
+            )}
+          </div>
         </div>
       </div>
     </Reveal>
@@ -438,45 +549,29 @@ function Project({ reverse, tag, tagColor, title, desc, previewLabel, previewGra
 }
 
 function Projects() {
+  const [filter, setFilter] = useState("All");
+  const shown = PROJECTS.filter((p) => filter === "All" || p.category === filter);
   return (
     <section id="projects" className="py-28 border-t border-white/6">
       <div className="max-w-6xl mx-auto px-6 lg:px-8">
         <Reveal type="up"><h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight">Selected work</h2></Reveal>
-        <Reveal type="up" delay={80}><p className="mt-4 text-fg-dim max-w-lg">A few recent builds — swap these for your own case studies and screenshots.</p></Reveal>
+        <Reveal type="up" delay={80}><p className="mt-4 text-fg-dim max-w-lg">Real builds for education, services and retail, from the database to the interface.</p></Reveal>
 
-        <div className="mt-16 space-y-20">
-          <Project
-            reverse
-            tag="Django · PWA · PostgreSQL" 
-            tagColor="#2dd4c4"
-            title="EGC Learning Management System"
-            desc="A multi-app Django platform at egccenter.site with offline-ready PWA support and a timer-based, auto-graded quiz engine, plus dedicated modules for fees, library, lectures, and attendance."
-            previewLabel="LMS preview" 
-            previewGradient="bg-grad-primary/10"
-            liveUrl="https://egccenter.site"
-            codeUrl="#"
-          />
-          <Project
-            tag="Flutter · Dart · UI/UX" 
-            tagColor="#22d3ee"
-            title="WaterLink"
-            desc={'A water delivery app built around a navy-and-teal "Family of Blue" palette, with a swipeable onboarding flow and animated dot indicators for first-time users.'}
-            previewLabel="App preview" 
-            previewGradient="bg-grad-accent/10"
-            liveUrl="#"
-            codeUrl="#"
-          />
-          <Project
-            reverse
-            tag="Design system" 
-            tagColor="#e23fd1"
-            title="RSN Portfolio"
-            desc="This site — a dark, animated single-page portfolio with scroll-triggered reveals, a live contact pipeline, and a component system built to be reused across future client sites."
-            previewLabel="Site preview" 
-            previewGradient="bg-grad-primary/10"
-            liveUrl="https://rsnportfolio.site"
-            codeUrl="#"
-          />
+        <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Filter projects">
+          {FILTERS.map((f) => (
+            <button
+              key={f}
+              onClick={() => setFilter(f)}
+              aria-pressed={filter === f}
+              className={`filter-btn ${filter === f ? "filter-btn--active" : ""}`}
+            >
+              {f}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-10 grid md:grid-cols-2 gap-8">
+          {shown.map((p, i) => <ProjectCard key={p.title} project={p} i={i} />)}
         </div>
       </div>
     </section>
@@ -484,19 +579,12 @@ function Projects() {
 }
 
 /* ---------------- Process ---------------- */
-const PROCESS_STEPS = [
-  { num: "01", title: "Discover", desc: "We map goals, users, and constraints before any design work starts." },
-  { num: "02", title: "Design", desc: "Wireframes move to full Figma screens using real content, reviewed together." },
-  { num: "03", title: "Develop", desc: "Build in short cycles with staging links so you see progress every week." },
-  { num: "04", title: "Launch & support", desc: "Deploy, monitor, and stay on for fixes and iteration after launch." },
-];
-
 function Process() {
   return (
     <section id="process" className="py-28 border-t border-white/6 bg-surface/40">
       <div className="max-w-6xl mx-auto px-6 lg:px-8">
         <Reveal type="up"><h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight">How a project runs</h2></Reveal>
-        <Reveal type="up" delay={80}><p className="mt-4 text-fg-dim max-w-lg">Four stages, start to finish — no surprises in between.</p></Reveal>
+        <Reveal type="up" delay={80}><p className="mt-4 text-fg-dim max-w-lg">Four stages, start to finish, with no surprises in between.</p></Reveal>
 
         <div className="mt-16 grid sm:grid-cols-2 lg:grid-cols-4 gap-8 relative">
           <div className="hidden lg:block absolute top-6 left-[12%] right-[12%] h-px bg-white/8" />
@@ -509,57 +597,6 @@ function Process() {
           ))}
         </div>
       </div>
-    </section>
-  );
-}
-
-/* ---------------- Testimonials ---------------- */
-const TESTIMONIALS = [
-  { quote: "RSN turned a rough set of notes into a working platform faster than we expected — and kept it easy for our own team to update afterward.", who: "Project collaborator · Education sector" },
-  { quote: "Clear communication throughout, and the final build matched the designs almost pixel for pixel. Exactly the process we needed.", who: "Client · Small business" },
-  { quote: "Good instincts on both the design and the technical side — rare to get both from one person.", who: "Client · App project" },
-];
-
-function Testimonials() {
-  const [active, setActive] = useState(0);
-  const timerRef = useRef(null);
-
-  useEffect(() => {
-    timerRef.current = setInterval(() => setActive((i) => (i + 1) % TESTIMONIALS.length), 6000);
-    return () => clearInterval(timerRef.current);
-  }, []);
-
-  const goTo = (i) => {
-    setActive(i);
-    clearInterval(timerRef.current);
-    timerRef.current = setInterval(() => setActive((n) => (n + 1) % TESTIMONIALS.length), 6000);
-  };
-
-  return (
-    <section id="testimonials" className="py-28 border-t border-white/6">
-      <Reveal type="fade" className="max-w-3xl mx-auto px-6 lg:px-8 text-center">
-        <svg className="w-8 h-8 mx-auto text-brand-teal/60" fill="currentColor" viewBox="0 0 32 32" aria-hidden="true">
-          <path d="M9.352 4C4.456 7.456 1 13.12 1 19.36 1 24.416 4.352 28 8.976 28c4.288 0 7.36-3.36 7.36-7.36 0-3.696-2.576-6.416-6.032-6.416-.688 0-1.664.144-1.888.288.464-3.088 3.376-6.72 6.288-8.464L9.352 4z" />
-        </svg>
-
-        <div className="relative mt-8 min-h-[160px]">
-          <blockquote aria-live="polite">
-            <p className="text-xl sm:text-2xl font-display leading-snug text-fg">"{TESTIMONIALS[active].quote}"</p>
-            <footer className="mt-6 text-sm text-fg-dim">{TESTIMONIALS[active].who}</footer>
-          </blockquote>
-        </div>
-
-        <div className="flex items-center justify-center gap-2 mt-8">
-          {TESTIMONIALS.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => goTo(i)}
-              aria-label={`Show testimonial ${i + 1}`}
-              className={`dot ${active === i ? "dot--active" : ""}`}
-            />
-          ))}
-        </div>
-      </Reveal>
     </section>
   );
 }
@@ -582,18 +619,58 @@ function Contact() {
   );
 }
 
+/* ---------------- Cursor glow + back to top ---------------- */
+function CursorGlow() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (!fine || prefersReducedMotion()) return;
+    const el = ref.current;
+    let raf = 0, x = 0, y = 0;
+    const onMove = (e) => {
+      x = e.clientX; y = e.clientY;
+      if (!raf) raf = requestAnimationFrame(() => {
+        raf = 0;
+        el.style.transform = `translate(${x - 200}px, ${y - 200}px)`;
+        el.style.opacity = "1";
+      });
+    };
+    window.addEventListener("mousemove", onMove, { passive: true });
+    return () => { window.removeEventListener("mousemove", onMove); if (raf) cancelAnimationFrame(raf); };
+  }, []);
+  return <div ref={ref} className="cursor-glow" aria-hidden="true" />;
+}
+
+function BackToTop() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setShow(window.scrollY > 700);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return (
+    <button
+      onClick={() => window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" })}
+      aria-label="Back to top"
+      className={`to-top ${show ? "to-top--show" : ""}`}
+    >
+      ↑
+    </button>
+  );
+}
+
 /* ---------------- Footer ---------------- */
 function Footer() {
   return (
     <footer className="border-t border-white/6 py-10">
       <div className="max-w-6xl mx-auto px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <p className="text-sm text-fg-faint">© {new Date().getFullYear()} Raja Salman Nadeem. All rights reserved.</p>
-        <button
-          onClick={() => window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" })}
-          className="text-sm text-fg-dim hover:text-brand-teal transition-colors duration-300 focus:outline-none focus:underline"
-        >
-          Back to top ↑
-        </button>
+        <p className="text-sm text-fg-faint">© {new Date().getFullYear()} {SITE.name}. All rights reserved.</p>
+        <div className="flex items-center gap-6 text-sm text-fg-dim">
+          <a href={SITE.github} target="_blank" rel="noopener noreferrer" className="hover:text-brand-teal transition-colors">GitHub</a>
+          <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-brand-teal transition-colors">LinkedIn</a>
+          <a href={`mailto:${SITE.email}`} className="hover:text-brand-teal transition-colors">Email</a>
+        </div>
       </div>
     </footer>
   );
@@ -607,14 +684,17 @@ export default function App() {
       <Navbar />
       <main>
         <Hero />
+        <Marquee />
         <About />
         <Skills />
+        <Experience />
         <Projects />
         <Process />
-        <Testimonials />
         <Contact />
       </main>
       <Footer />
+      <CursorGlow />
+      <BackToTop />
       <StickyWhatsApp />
       <ChatWidget />
     </div>

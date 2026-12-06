@@ -3,8 +3,17 @@ import React, { useState, useRef, useEffect } from "react";
 const INITIAL_MESSAGES = [
   {
     sender: "bot",
-    text: "Salam! Main Raja Salman Nadeem ka AI Assistant hoon. Main aapki kya madad kar sakta hoon?",
+    text: "Salam! Main Raja Salman Nadeem ka assistant hoon. Projects, skills, services ya contact ke baare mein puchh sakte hain.",
   },
+];
+
+const QUICK = [
+  ["💼 Services", "Services kya hain?"],
+  ["🗂️ Projects", "Projects dikhao"],
+  ["⚡ Tech Stack", "Tech stack kya hai?"],
+  ["🎓 Education", "Education kya hai?"],
+  ["💰 Budget", "Budget kitna hoga?"],
+  ["📞 Contact", "Contact details batao"],
 ];
 
 export default function ChatWidget() {
@@ -24,49 +33,80 @@ export default function ChatWidget() {
 
   const getBotResponse = (userText) => {
     const text = userText.toLowerCase().trim();
+    const has = (...words) => words.some((w) => text.includes(w));
+    const hasWord = (...words) => words.some((w) => new RegExp(`\\b${w}\\b`).test(text));
 
-    // Acknowledgments / Short conversational phrases (Fixes "Acha" repeated fallback)
-    if (["acha", "ok", "okay", "sahi hai", "sahi", "theek hai", "got it", "great", "zabardast"].includes(text)) {
+    // Acknowledgments / short conversational phrases
+    if (["acha", "ok", "okay", "sahi hai", "sahi", "theek hai", "got it", "great", "zabardast", "thanks", "thank you", "shukriya"].includes(text)) {
       return "Ji bilkul! Agar koi aur sawal ho ya project discuss karna ho, toh zaroor batayein.";
     }
 
+    // Hire / availability
+    if (has("hire", "available", "freelance", "work with", "kaam karwa", "project dena", "kaam dena")) {
+      return "Ji, Raja Salman freelance projects ke liye available hain. Apne project ki details Contact Form mein likh dein ya WhatsApp par message karein, aam taur par ek din ke andar jawab mil jata hai.";
+    }
+
+    // CV / resume
+    if (has("cv", "resume", "biodata")) {
+      return "Hero section mein 'Download CV' button se Salman ki CV PDF download ho jati hai.";
+    }
+
+    // Projects
+    if (has("project", "portfolio", "work done", "egc", "waterlink", "sparkle", "store")) {
+      return "Selected Work mein yeh projects hain:\n\n• EGC Educational Guidance Center (Django, egccenter.site)\n• WaterLink Water Supply App (Flutter)\n• Sparkle & Shine (cleaning services website)\n• Raja Store (Shopify e-commerce)";
+    }
+
+    // Experience
+    if (has("experience", "tajurba", "journey", "since")) {
+      return "Salman 2024 se freelance web developer aur designer hain: Django web apps, Figma UI/UX design, aur IT/web design instructor ke taur par bhi kaam kar rahe hain.";
+    }
+
+    // Education
+    if (has("study", "education", "university", "degree", "padhai", "student", "suffa", "data science")) {
+      return "Salman DHA Suffa University mein BS Data Science (2026–2030) kar rahe hain. Isse pehle unhone Allama Iqbal Govt Boys Science College se HSSC Pre-Engineering kiya.";
+    }
+
+    // Location
+    if (has("where", "location", "kahan", "city", "karachi", "pakistan")) {
+      return "Salman Karachi, Pakistan mein based hain aur remote clients ke saath bhi kaam karte hain.";
+    }
+
     // Identity & Intro
-    if (text.includes("kon ho") || text.includes("kaun ho") || text.includes("who are you") || text.includes("intro")) {
-      return "Main Raja Salman Nadeem ka AI Assistant hoon. Main aapko unke projects, full-stack skills aur services ke baare mein real-time guide kar sakta hoon.";
+    if (has("kon ho", "kaun ho", "who are you", "intro", "about")) {
+      return "Main Raja Salman Nadeem ka assistant hoon. Woh Full-Stack Developer, UI/UX aur Graphic Designer hain, aur AI/Data Science mein bhi dilchaspi rakhte hain.";
     }
 
     // Casual / How are you
-    if (text.includes("kya haal") || text.includes("kaise ho") || text.includes("how are you") || text.includes("kya chal raha")) {
+    if (has("kya haal", "kaise ho", "how are you", "kya chal raha")) {
       return "Main bilkul theek-thaak! Aap batayein, aaj kis project ya service ke baare mein baat karni hai?";
     }
 
-    // Services & Work Scope
-    if (text.includes("service") || text.includes("kaam") || text.includes("offer") || text.includes("website") || text.includes("app") || text.includes("design")) {
-      return "Raja Salman yeh major services provide karte hain:\n\n• Full-Stack Web Development (React, Django, PHP)\n• Mobile Applications (Flutter)\n• UI/UX & Graphic Design\n• E-Commerce Solutions";
-    }
-
-    // Contact & WhatsApp
-    if (text.includes("contact") || text.includes("email") || text.includes("number") || text.includes("phone") || text.includes("rabta") || text.includes("whatsapp")) {
-      return "Aap screen par majood Contact Form fill karke email bhej sakte hain, ya niche Floating WhatsApp button se direct live chat kar sakte hain.";
-    }
-
-    // Skills & Stack
-    if (text.includes("skill") || text.includes("tech") || text.includes("stack") || text.includes("python") || text.includes("react") || text.includes("django") || text.includes("flutter")) {
-      return "Core Technical Stack:\n\n• Frontend: React, Tailwind CSS, JavaScript\n• Backend: Python (Django), PHP, Neon PostgreSQL\n• Mobile: Flutter\n• Infrastructure: Git, VS Code, Render, Backblaze B2";
-    }
-
     // Pricing
-    if (text.includes("price") || text.includes("cost") || text.includes("rate") || text.includes("budget") || text.includes("paise") || text.includes("charge")) {
+    if (has("price", "cost", "rate", "budget", "paise", "charge", "kitne")) {
       return "Project ki cost uske scope aur time-frame par depend karti hai. Exact budget estimate ke liye Contact Form fill karein ya WhatsApp par connect karein.";
     }
 
-    // Greetings
-    if (text.includes("hi") || text.includes("hello") || text.includes("hey") || text.includes("aoa") || text.includes("slam") || text.includes("salam")) {
+    // Contact & WhatsApp
+    if (has("contact", "email", "number", "phone", "rabta", "whatsapp", "mail")) {
+      return "Aap Contact Form fill karke email bhej sakte hain, ya niche WhatsApp button se seedha chat kar sakte hain.\n\nEmail: rajasalman044164@gmail.com";
+    }
+
+    // Skills & Stack
+    if (has("skill", "tech", "stack", "python", "react", "django", "flutter", "figma")) {
+      return "Core stack:\n\n• Backend: Python, Django, PostgreSQL, Supabase\n• Frontend: React, JavaScript, Tailwind, HTML/CSS\n• Design: Figma, UI/UX, Graphic Design\n• Mobile: Flutter, Firebase\n• Deploy: Git, Render";
+    }
+
+    // Services & Work Scope
+    if (has("service", "kaam", "offer", "website", "app", "design")) {
+      return "Raja Salman yeh services dete hain:\n\n• Web Development (Django, React)\n• UI/UX Design (Figma)\n• E-Commerce Solutions\n• Brand Identity & Graphic Design";
+    }
+
+    // Greetings (checked last, whole words only)
+    if (hasWord("hi", "hello", "hey", "aoa", "salam", "slam", "assalam")) {
       return "Walaikum Assalam! Aapka khair-maqdam hai. Aaj main aapki kya madad karoon?";
     }
 
-    // Smart Fallback
-    return "Main aapka message samajh raha hoon. Specific details ke liye aap niche quick options choose kar sakte hain ya Contact Form / WhatsApp se direct baat kar sakte hain!";
+    return "Main aapka message samajh raha hoon. Niche diye quick options try karein ya Contact Form / WhatsApp se direct baat kar lein!";
   };
 
   const handleSend = (textToSend) => {
@@ -142,24 +182,15 @@ export default function ChatWidget() {
 
           {/* Quick Choice Chips */}
           <div className="px-3 py-2 border-t border-white/5 bg-white/[0.02] flex gap-2 overflow-x-auto text-xs no-scrollbar">
-            <button
-              onClick={() => handleSend("Services kya hain?")}
-              className="px-3 py-1 rounded-full bg-white/5 hover:bg-white/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap transition-all"
-            >
-              💼 Services
-            </button>
-            <button
-              onClick={() => handleSend("Contact details batao")}
-              className="px-3 py-1 rounded-full bg-white/5 hover:bg-white/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap transition-all"
-            >
-              📞 Contact
-            </button>
-            <button
-              onClick={() => handleSend("Tech stack kya hai?")}
-              className="px-3 py-1 rounded-full bg-white/5 hover:bg-white/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap transition-all"
-            >
-              ⚡ Tech Stack
-            </button>
+            {QUICK.map(([label, q]) => (
+              <button
+                key={label}
+                onClick={() => handleSend(q)}
+                className="px-3 py-1 rounded-full bg-white/5 hover:bg-white/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap transition-all"
+              >
+                {label}
+              </button>
+            ))}
           </div>
 
           {/* Input Box */}
