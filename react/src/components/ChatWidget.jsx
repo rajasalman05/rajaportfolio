@@ -130,7 +130,7 @@ export default function ChatWidget() {
   return (
     <div className="fixed bottom-24 right-6 z-50 flex flex-col items-end font-sans">
       {isOpen && (
-        <div className="mb-4 w-80 sm:w-96 h-[480px] bg-deep/95 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden transition-all duration-300">
+        <div className="mb-4 w-80 sm:w-96 h-[480px] bg-plum/95 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden transition-all duration-300">
           {/* Header */}
           <div className="p-4 border-b border-white/10 flex items-center justify-between bg-white/5">
             <div className="flex items-center gap-3">
@@ -158,7 +158,7 @@ export default function ChatWidget() {
                 <div
                   className={`max-w-[85%] rounded-2xl px-4 py-2.5 whitespace-pre-line leading-relaxed ${
                     msg.sender === "user"
-                      ? "bg-marigold text-harbour font-medium rounded-br-none"
+                      ? "bg-glow text-void font-medium rounded-br-none"
                       : "bg-white/10 text-gray-200 border border-white/5 rounded-bl-none"
                   }`}
                 >
@@ -171,9 +171,9 @@ export default function ChatWidget() {
             {isTyping && (
               <div className="flex justify-start">
                 <div className="bg-white/10 text-gray-200 border border-white/5 rounded-2xl rounded-bl-none px-4 py-3 flex gap-1.5 items-center">
-                  <span className="w-2 h-2 bg-marigold rounded-full animate-bounce [animation-delay:-0.3s]"></span>
-                  <span className="w-2 h-2 bg-marigold rounded-full animate-bounce [animation-delay:-0.15s]"></span>
-                  <span className="w-2 h-2 bg-marigold rounded-full animate-bounce"></span>
+                  <span className="w-2 h-2 bg-glow rounded-full animate-bounce [animation-delay:-0.3s]"></span>
+                  <span className="w-2 h-2 bg-glow rounded-full animate-bounce [animation-delay:-0.15s]"></span>
+                  <span className="w-2 h-2 bg-glow rounded-full animate-bounce"></span>
                 </div>
               </div>
             )}
@@ -186,7 +186,7 @@ export default function ChatWidget() {
               <button
                 key={label}
                 onClick={() => handleSend(q)}
-                className="px-3 py-1 rounded-full bg-white/5 hover:bg-white/10 text-marigold border border-marigold/30 whitespace-nowrap transition-all"
+                className="px-3 py-1 rounded-full bg-white/5 hover:bg-white/10 text-glow border border-glow/30 whitespace-nowrap transition-all"
               >
                 {label}
               </button>
@@ -206,11 +206,11 @@ export default function ChatWidget() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask anything..."
-              className="flex-1 bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:border-marigold transition-colors"
+              className="flex-1 bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:border-glow transition-colors"
             />
             <button
               type="submit"
-              className="bg-marigold text-harbour px-4 py-2 rounded-xl text-sm font-semibold hover:bg-[#FFC933] transition-colors"
+              className="bg-glow text-void px-4 py-2 rounded-xl text-sm font-semibold hover:bg-[#F9A8D4] transition-colors"
             >
               Send
             </button>
@@ -221,7 +221,7 @@ export default function ChatWidget() {
       {/* Floating Toggle Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-12 h-12 rounded-full bg-marigold text-harbour shadow-lg flex items-center justify-center hover:scale-110 transition-transform duration-300"
+        className="w-12 h-12 rounded-full bg-glow text-void shadow-lg flex items-center justify-center hover:scale-110 transition-transform duration-300"
         aria-label="Toggle Chat"
       >
         💬

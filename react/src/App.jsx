@@ -2,133 +2,102 @@ import React, { useEffect, useRef, useState } from "react";
 import ChatWidget from "./components/ChatWidget.jsx";
 import StickyWhatsApp from "./components/StickyWhatsApp.jsx";
 import ContactForm from "./components/ContactForm.jsx";
-import { SITE, PROJECTS, SERVICES, TOOLBOX, EXPERIENCE, EDUCATION, PROCESS_STEPS } from "./data.js";
+import Background from "./components/Background.jsx";
+import Tilt from "./components/Tilt.jsx";
+import { useReveal, useParallax, reducedMotion } from "./hooks/useFx.js";
+import { SITE, PROJECTS, SERVICES, TECH, EXPERIENCE, EDUCATION, PROCESS_STEPS } from "./data.js";
 
 const NAV_LINKS = [
+  { href: "#home", label: "Home" },
   { href: "#work", label: "Work" },
   { href: "#about", label: "About" },
-  { href: "#journey", label: "Journey" },
+  { href: "#services", label: "Services" },
+  { href: "#process", label: "Process" },
   { href: "#contact", label: "Contact" },
 ];
 
-const NAV_OFFSET = 80;
-
-const prefersReducedMotion = () =>
-  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-function smoothScrollTo(id) {
-  const target = document.querySelector(id);
-  if (!target) return;
-  const top = target.getBoundingClientRect().top + window.scrollY - (id === "#home" ? 0 : NAV_OFFSET);
-  window.scrollTo({ top, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+function scrollToId(id) {
+  const t = document.querySelector(id);
+  if (!t) return;
+  const top = id === "#home" ? 0 : t.getBoundingClientRect().top + window.scrollY - 84;
+  window.scrollTo({ top, behavior: reducedMotion() ? "auto" : "smooth" });
 }
 
-/* ---------------- Scroll progress ---------------- */
-function ScrollProgress() {
-  const ref = useRef(null);
-  useEffect(() => {
-    const onScroll = () => {
-      const h = document.documentElement;
-      const max = h.scrollHeight - h.clientHeight;
-      if (ref.current) ref.current.style.transform = `scaleX(${max > 0 ? h.scrollTop / max : 0})`;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-  return (
-    <div className="fixed top-0 inset-x-0 h-[3px] z-[60] pointer-events-none" aria-hidden="true">
-      <div ref={ref} className="h-full bg-marigold origin-left" style={{ transform: "scaleX(0)" }} />
-    </div>
-  );
-}
-
-/* ---------------- Karachi clock ---------------- */
-function KarachiTime({ className = "" }) {
-  const fmt = () =>
-    new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Karachi", hour: "numeric", minute: "2-digit" }).format(new Date());
-  const [time, setTime] = useState(fmt);
-  useEffect(() => {
-    const id = setInterval(() => setTime(fmt()), 20000);
-    return () => clearInterval(id);
-  }, []);
-  return (
-    <span className={className}>
-      Karachi, <time className="tabular-nums">{time}</time>
-    </span>
-  );
-}
+const Icon = ({ d, className = "w-5 h-5" }) => (
+  <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {d.map((p, i) => <path key={i} d={p} />)}
+  </svg>
+);
+const I = {
+  arrow: ["M5 12h14", "M13 6l6 6-6 6"],
+  web: ["M3 5h18v14H3z", "M3 9h18", "M7 7h.01"],
+  ui: ["M4 4h7v7H4z", "M13 4h7v4h-7z", "M13 10h7v10h-7z", "M4 13h7v7H4z"],
+  store: ["M4 9l1.5-5h13L20 9", "M4 9v11h16V9", "M9 20v-6h6v6"],
+  brand: ["M12 3l2.6 5.6 6 .7-4.4 4.1 1.2 6L12 16.5 6.6 19.4l1.2-6L3.4 9.3l6-.7z"],
+  discover: ["M11 4a7 7 0 100 14 7 7 0 000-14z", "M21 21l-4.3-4.3"],
+  design: ["M12 20h9", "M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"],
+  build: ["M8 9l-4 3 4 3", "M16 9l4 3-4 3", "M14 5l-4 14"],
+  launch: ["M5 15c-1 3-1 5-1 5s2 0 5-1", "M14 4c4 0 6 2 6 6-2 3-5 6-8 7l-5-5c1-3 4-6 7-8z", "M15 9h.01"],
+  mail: ["M3 6h18v12H3z", "M3 7l9 7 9-7"],
+  phone: ["M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"],
+  pin: ["M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z", "M12 12a2 2 0 100-4 2 2 0 000 4z"],
+  down: ["M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2", "M7 10l5 5 5-5", "M12 15V3"],
+  heart: ["M12 20s-7-4.4-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.6-7 10-7 10z"],
+};
+const SERVICE_ICONS = [I.web, I.ui, I.store, I.brand];
+const PROCESS_ICONS = [I.discover, I.design, I.build, I.launch];
 
 /* ---------------- Header ---------------- */
 function Header() {
-  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-
+  const [solid, setSolid] = useState(false);
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
+    const on = () => setSolid(window.scrollY > 24);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
   }, []);
-
   useEffect(() => {
     if (!open) return;
-    const onKey = (e) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const k = (e) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
   }, [open]);
 
-  const go = (href) => (e) => {
-    e.preventDefault();
-    setOpen(false);
-    smoothScrollTo(href);
-  };
+  const go = (href) => (e) => { e.preventDefault(); setOpen(false); scrollToId(href); };
 
   return (
-    <header className={`fixed top-0 inset-x-0 z-50 transition-colors duration-300 ${scrolled || open ? "bg-harbour/90 backdrop-blur-md" : ""}`}>
-      <nav aria-label="Main" className="max-w-6xl mx-auto px-6 lg:px-8 h-[72px] flex items-center justify-between">
+    <header className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${solid || open ? "bg-void/70 backdrop-blur-xl border-b border-white/10" : ""}`}>
+      <nav aria-label="Main" className="max-w-6xl mx-auto px-5 lg:px-8 h-[72px] flex items-center justify-between">
         <a href="#home" onClick={go("#home")} className="flex items-center gap-3" aria-label="Raja Salman Nadeem, back to top">
-          <span className="grid place-items-center h-10 px-3 rounded-lg bg-marigold text-harbour font-extrabold tracking-tight">RSN</span>
-          <span className="hidden sm:block font-bold">Raja Salman Nadeem</span>
+          <span className="grid place-items-center w-10 h-10 rounded-xl border border-glow/60 text-glow font-semibold text-sm shadow-[0_0_20px_rgba(244,114,182,.3)]">RSN</span>
+          <span className="leading-tight hidden sm:block">
+            <span className="block font-semibold tracking-wide text-[0.95rem]">RAJA SALMAN</span>
+            <span className="block text-[0.68rem] text-mist tracking-[0.18em]">DESIGNER · DEVELOPER</span>
+          </span>
         </a>
 
-        <ul className="hidden md:flex items-center gap-9 text-[0.95rem]">
+        <ul className="hidden lg:flex items-center gap-8 text-[0.82rem] text-mist">
           {NAV_LINKS.map((l) => (
-            <li key={l.href}>
-              <a href={l.href} onClick={go(l.href)} className="ulink text-mist hover:text-chalk">{l.label}</a>
-            </li>
+            <li key={l.href}><a href={l.href} onClick={go(l.href)} className="ulink hover:text-chalk">{l.label}</a></li>
           ))}
         </ul>
 
-        <div className="flex items-center gap-4">
-          <KarachiTime className="hidden lg:block text-sm text-mist" />
-          <a href="#contact" onClick={go("#contact")} className="btn btn--solid !py-2.5 !px-5 !text-sm hidden md:inline-flex">
-            Start a project
-          </a>
-          <button
-            aria-label={open ? "Close menu" : "Open menu"}
-            aria-expanded={open}
-            onClick={() => setOpen((v) => !v)}
-            className="md:hidden grid place-items-center w-11 h-11 rounded-lg border-2 border-chalk/30"
-          >
+        <div className="flex items-center gap-3">
+          <a href="#contact" onClick={go("#contact")} className="btn btn--line !py-2.5 !px-5 !text-[0.82rem] hidden sm:inline-flex">Let's connect</a>
+          <button aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen((v) => !v)}
+            className="lg:hidden grid place-items-center w-11 h-11 rounded-xl border border-white/20">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               {open ? <path strokeLinecap="round" d="M6 18L18 6M6 6l12 12" /> : <path strokeLinecap="round" d="M4 7h16M4 12h16M4 17h16" />}
             </svg>
           </button>
         </div>
       </nav>
-
       {open && (
-        <div className="md:hidden border-t border-chalk/10">
-          <ul className="px-6 py-5 flex flex-col gap-1 text-xl font-bold">
-            {NAV_LINKS.map((l) => (
-              <li key={l.href}>
-                <a href={l.href} onClick={go(l.href)} className="block py-2">{l.label}</a>
-              </li>
-            ))}
-            <li className="pt-3">
-              <a href="#contact" onClick={go("#contact")} className="btn btn--solid w-full">Start a project</a>
-            </li>
+        <div className="lg:hidden border-t border-white/10 bg-void/90 backdrop-blur-xl">
+          <ul className="px-6 py-5 flex flex-col text-lg">
+            {NAV_LINKS.map((l) => (<li key={l.href}><a href={l.href} onClick={go(l.href)} className="block py-2.5">{l.label}</a></li>))}
+            <li className="pt-3"><a href="#contact" onClick={go("#contact")} className="btn btn--solid w-full">Let's connect</a></li>
           </ul>
         </div>
       )}
@@ -136,115 +105,95 @@ function Header() {
   );
 }
 
-/* ---------------- Hero ---------------- */
-function Badge() {
-  return (
-    <svg viewBox="0 0 200 200" className="w-full h-full" aria-hidden="true">
-      <defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
-      <g className="spin-slow" style={{ transformOrigin: "100px 100px" }}>
-        <text fill="#0A1F44" fontSize="16" fontWeight="800">
-          <textPath href="#circ" textLength="486" lengthAdjust="spacing">Full-stack developer · UI/UX designer · Data science · </textPath>
-        </text>
-      </g>
-    </svg>
-  );
-}
-
+/* ---------------- Hero (3D scene) ---------------- */
 function Hero() {
-  return (
-    <section id="home" className="relative overflow-hidden pt-28 pb-24 lg:pt-28 lg:pb-28">
-      <div className="max-w-6xl mx-auto px-6 lg:px-8 grid lg:grid-cols-[1.25fr_0.75fr] gap-14 lg:gap-8 items-center">
-        <div>
-          <p lang="ur" dir="rtl" className="font-urdu text-marigold text-2xl sm:text-3xl leading-[2.2] fade-in text-right lg:text-left" style={{ "--d": "100ms" }}>
-            السلام علیکم
-          </p>
+  const scene = useRef(null);
+  useParallax(scene);
+  const lines = [
+    ["I", "design", "and", "build"],
+    ["digital", "products"],
+    ["that", "feel", "like"],
+  ];
+  let i = 0;
 
-          <h1 className="display hero-name mt-1" aria-label="Raja Salman Nadeem">
-            <span className="line" aria-hidden="true"><span style={{ "--i": 0 }}>Raja</span></span>
-            <span className="line" aria-hidden="true"><span style={{ "--i": 1 }} className="text-marigold">Salman</span></span>
-            <span className="line" aria-hidden="true"><span style={{ "--i": 2 }}>Nadeem</span></span>
+  return (
+    <section id="home" className="relative pt-28 pb-16 lg:pt-32 lg:pb-24 min-h-[100svh] flex items-center">
+      <div className="max-w-6xl mx-auto px-5 lg:px-8 w-full grid lg:grid-cols-[1.05fr_0.95fr] gap-10 lg:gap-6 items-center">
+        <div>
+          <p lang="ur" className="font-urdu text-lilac text-xl mb-2 fade-in leading-[2.1]" style={{ "--d": "100ms" }}>السلام علیکم</p>
+          <h1 className="words font-light text-[2.5rem] sm:text-6xl lg:text-[4.2rem] leading-[1.08] tracking-tight" aria-label="I design and build digital products that feel like the future.">
+            <span aria-hidden="true">
+              {lines.map((line, li) => (
+                <span key={li} className="block">
+                  {line.map((w) => (
+                    <span key={w + i} className="w mr-[.28em]"><span style={{ "--i": i++ }}>{w}</span></span>
+                  ))}
+                </span>
+              ))}
+              <span className="block">
+                <span className="w mr-[.28em]"><span style={{ "--i": i++ }} className="serif-i text-[1.12em]">the</span></span>
+                <span className="w"><span style={{ "--i": i++ }} className="serif-i text-[1.12em]">future.</span></span>
+              </span>
+            </span>
           </h1>
 
-          <p className="mt-9 max-w-xl text-xl sm:text-2xl leading-snug text-chalk fade-in" style={{ "--d": "800ms" }}>
-            I build websites, apps and interfaces for schools, shops and small businesses in Karachi and beyond.
+          <p className="mt-7 max-w-md text-mist text-[1.02rem] leading-relaxed fade-in" style={{ "--d": "1100ms" }}>
+            UI/UX designer and full-stack developer from Karachi. I turn ideas into fast, clear websites and apps for schools, shops and growing businesses.
           </p>
 
-          <div className="mt-9 flex flex-wrap items-center gap-4 fade-in" style={{ "--d": "950ms" }}>
-            <a href="#contact" onClick={(e) => { e.preventDefault(); smoothScrollTo("#contact"); }} className="btn btn--solid">
-              Start a project
+          <div className="mt-8 flex flex-wrap gap-4 fade-in" style={{ "--d": "1250ms" }}>
+            <a href="#work" onClick={(e) => { e.preventDefault(); scrollToId("#work"); }} className="btn btn--solid">
+              View my work <Icon d={I.arrow} className="w-4 h-4" />
             </a>
             <a href={SITE.cv} download="Raja_Salman_Nadeem_CV.pdf" className="btn btn--line">
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" /></svg>
-              Download CV
+              <Icon d={I.down} className="w-4 h-4" /> Download CV
             </a>
           </div>
-        </div>
 
-        <div className="relative mx-auto w-full max-w-[22rem] lg:max-w-none fade-in" style={{ "--d": "500ms" }}>
-          <div className="arch aspect-[4/5] relative">
-            <span className="absolute inset-0 grid place-items-center font-extrabold text-harbour text-7xl" aria-hidden="true">RSN</span>
-            <img
-              src={SITE.photo}
-              alt="Raja Salman Nadeem"
-              width="560" height="700"
-              fetchpriority="high"
-              className="relative w-full h-full object-cover object-top"
-              onError={(e) => { e.currentTarget.style.display = "none"; }}
-            />
-          </div>
-          <div className="absolute -left-3 sm:-left-8 bottom-6 w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-marigold border-[3px] border-chalk grid place-items-center">
-            <div className="absolute inset-1"><Badge /></div>
-            <span className="relative font-extrabold text-harbour text-3xl leading-none">RSN</span>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ---------------- About ---------------- */
-function About() {
-  const rows = [
-    ["Based in", "Karachi, Pakistan"],
-    ["Studying", "BS Data Science at DHA Suffa University, 2026 to 2030"],
-    ["Teaching", "Web design and IT, as an instructor"],
-    ["Works on", "Django web apps, Figma interfaces and Flutter apps"],
-  ];
-  return (
-    <section id="about" className="bg-deep py-24 lg:py-32">
-      <div className="max-w-6xl mx-auto px-6 lg:px-8 grid lg:grid-cols-2 gap-14 lg:gap-24">
-        <div>
-          <h2 className="h2">Designer's eye, developer's hands.</h2>
-          <p className="mt-7 text-lg text-mist max-w-[34rem]">
-            I design the screens in Figma and then build them myself in Django, React or Flutter, so what you approve is
-            what gets shipped. I care about the parts people never see: load times, clean data, and forms that actually
-            reach you.
-          </p>
-          <p className="mt-4 text-lg text-mist max-w-[34rem]">
-            Lately that means learning platforms, service-delivery apps and the small business tools that save someone a
-            few hours of spreadsheet work every week.
+          <p className="mt-8 flex items-center gap-3 text-sm text-mist fade-in" style={{ "--d": "1400ms" }}>
+            <span className="dot-live" aria-hidden="true" />
+            <span><span className="text-chalk font-medium">Available for projects.</span> Tell me what you want to build.</span>
           </p>
         </div>
 
-        <dl className="self-center">
-          {rows.map(([k, v]) => (
-            <div key={k} className="grid grid-cols-[6.5rem_1fr] sm:grid-cols-[8rem_1fr] gap-4 py-5 border-t border-chalk/15 last:border-b">
-              <dt className="text-mist">{k}</dt>
-              <dd className="font-semibold text-lg leading-snug">{v}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
+        <div className="scene-wrap fade-in" style={{ "--d": "500ms" }}>
+          <div className="orb-halo2d" aria-hidden="true" />
+          <div ref={scene} className="scene">
+            <div className="layer orb-glow" style={{ "--z": "-40px", "--px": 10, "--py": 8 }} />
 
-      <div className="max-w-6xl mx-auto px-6 lg:px-8 mt-24">
-        <h2 className="h2">What I can build for you</h2>
-        <div className="mt-12">
-          {SERVICES.map((s) => (
-            <div key={s.title} className="svc">
-              <h3>{s.title}</h3>
-              <p className="text-mist text-lg max-w-md">{s.desc}</p>
+            <div className="layer inset-0" style={{ "--z": "0px", "--px": 0, "--py": 0 }}>
+              <div className="ring r1" /><div className="ring r2" /><div className="ring r3" />
             </div>
-          ))}
+
+            <div className="layer photo-disc" style={{ "--z": "30px", "--px": 22, "--py": 16 }}>
+              <div className="photo-in">
+                <span className="absolute inset-0 grid place-items-center text-6xl font-light text-white/40" aria-hidden="true">RSN</span>
+                <img src={SITE.photo} alt="Raja Salman Nadeem" width="560" height="560" fetchpriority="high" className="relative"
+                  onError={(e) => { e.currentTarget.style.display = "none"; }} />
+              </div>
+            </div>
+
+            <div className="layer right-[-2%] top-[2%] w-[44%]" style={{ "--z": "110px", "--px": 36, "--py": 26 }}>
+              <div className="glass chip3d float" style={{ "--fd": "0s" }}>
+                <b>Designing</b>
+                with purpose and empathy <Icon d={I.heart} className="inline w-3.5 h-3.5 text-glow ml-1 -mt-0.5" />
+              </div>
+            </div>
+
+            <div className="layer left-[-3%] bottom-[10%] w-[40%]" style={{ "--z": "130px", "--px": 44, "--py": 30 }}>
+              <div className="glass chip3d float" style={{ "--fd": "-2s" }}>
+                <b>Experience</b>
+                3+ years building websites and apps
+              </div>
+            </div>
+
+            <div className="layer right-[-3%] bottom-[2%] w-[46%] hidden sm:block" style={{ "--z": "90px", "--px": 30, "--py": 22 }}>
+              <div className="glass chip3d float" style={{ "--fd": "-4s" }}>
+                <b>Focus areas</b>
+                Web apps · Interface design · Flutter apps · Online stores
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -253,100 +202,81 @@ function About() {
 
 /* ---------------- Work ---------------- */
 function Work() {
-  const [hover, setHover] = useState(-1);
-  const prev = useRef(null);
-  const canHover = typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-
-  const onMove = (e) => {
-    if (!canHover || !prev.current) return;
-    prev.current.style.left = `${e.clientX + 190}px`;
-    prev.current.style.top = `${e.clientY}px`;
-  };
-
   return (
-    <section id="work" className="on-marigold bg-marigold text-harbour py-24 lg:py-32" onMouseMove={onMove} onMouseLeave={() => setHover(-1)}>
-      <div className="max-w-6xl mx-auto px-6 lg:px-8">
-        <h2 className="h2">Things I've built</h2>
-        <p className="mt-5 text-lg max-w-lg font-medium">
-          Real projects for education, services and retail, from the database to the interface.
-        </p>
+    <section id="work" className="py-20 lg:py-28">
+      <div className="max-w-6xl mx-auto px-5 lg:px-8">
+        <div className="rv flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-glow text-sm tracking-widest mb-3">Featured projects</p>
+            <h2 className="h2">Building impact through <span className="serif-i">real</span> solutions.</h2>
+          </div>
+          <a href={SITE.github} target="_blank" rel="noopener noreferrer" className="ulink text-sm text-mist hover:text-chalk">All code on GitHub</a>
+        </div>
 
-        <ul className="mt-14">
-          {PROJECTS.map((p, i) => {
-            const main = p.live || p.code;
-            return (
-              <li key={p.title} className="work-row" onMouseEnter={() => setHover(i)}>
-                <div>
-                  <a href={main} target="_blank" rel="noopener noreferrer" className="work-title">{p.title}</a>
-                  <p className="mt-3 font-semibold">{p.kind}</p>
-                  <p className="mt-2 max-w-xl text-[1.05rem] leading-relaxed">{p.desc}</p>
-                  <p className="mt-3 text-sm font-semibold">{p.tags.join(", ")}</p>
-                </div>
-                <div className="flex flex-col gap-4 lg:items-end">
-                  <img src={p.image} alt={`${p.title} preview`} loading="lazy" width="440" height="275" className="work-thumb lg:hidden" />
-                  <div className="flex gap-6 font-bold">
-                    {p.live && (
-                      <a href={p.live} target="_blank" rel="noopener noreferrer" className="ulink">Live site</a>
-                    )}
-                    <a href={p.code} target="_blank" rel="noopener noreferrer" className="ulink">Source code</a>
+        <div className="mt-12 grid md:grid-cols-2 gap-6 lg:gap-8">
+          {PROJECTS.map((p, i) => (
+            <div key={p.title} className="rv" style={{ "--d": `${(i % 2) * 120}ms` }}>
+              <Tilt className="glass p-4 sm:p-5 h-full">
+                <img src={p.image} alt={`${p.title} preview`} loading="lazy" width="640" height="400" className="proj-img" />
+                <div className="pop mt-5 px-1 pb-1">
+                  <p className="text-[0.78rem] text-glow">{p.kind}</p>
+                  <h3 className="text-xl sm:text-2xl font-medium mt-1 leading-snug">{p.title}</h3>
+                  <p className="text-mist text-[0.93rem] mt-2 leading-relaxed">{p.desc}</p>
+                  <div className="mt-4 flex flex-wrap gap-2">{p.tags.slice(0, 4).map((t) => <span key={t} className="tag">{t}</span>)}</div>
+                  <div className="mt-5 flex items-center justify-between">
+                    <div className="flex gap-5 text-sm">
+                      {p.live && <a href={p.live} target="_blank" rel="noopener noreferrer" className="ulink">Live site</a>}
+                      <a href={p.code} target="_blank" rel="noopener noreferrer" className="ulink">Source code</a>
+                    </div>
+                    <a href={p.live || p.code} target="_blank" rel="noopener noreferrer" aria-label={`Open ${p.title}`}>
+                      <span className="arrow-btn"><Icon d={I.arrow} className="w-4 h-4" /></span>
+                    </a>
                   </div>
                 </div>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-
-      <div ref={prev} className={`work-preview hidden lg:block ${hover >= 0 ? "is-on" : ""}`} aria-hidden="true">
-        {hover >= 0 && <img src={PROJECTS[hover].image} alt="" />}
+              </Tilt>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
 }
 
-/* ---------------- Journey ---------------- */
-function TimelineItem({ when, title, where, desc }) {
+/* ---------------- Services + 3D tech ring ---------------- */
+function Services() {
   return (
-    <li className="tl-item">
-      <p className="text-marigold font-bold">{when}</p>
-      <h3 className="text-xl font-bold mt-1 leading-snug">{title}</h3>
-      <p className="text-mist">{where}</p>
-      <p className="mt-2 text-chalk/85 max-w-md">{desc}</p>
-    </li>
-  );
-}
-
-function Journey() {
-  return (
-    <section id="journey" className="py-24 lg:py-32">
-      <div className="max-w-6xl mx-auto px-6 lg:px-8">
-        <h2 className="h2">Where I've worked and studied</h2>
-
-        <div className="mt-14 grid lg:grid-cols-2 gap-16">
-          <div>
-            <h3 className="text-2xl font-extrabold mb-8">Experience</h3>
-            <ol className="tl">
-              {EXPERIENCE.map((e) => <TimelineItem key={e.title + e.when} {...e} />)}
-            </ol>
-          </div>
-          <div>
-            <h3 className="text-2xl font-extrabold mb-8">Education</h3>
-            <ol className="tl">
-              {EDUCATION.map((e) => <TimelineItem key={e.title} {...e} />)}
-            </ol>
+    <section id="services" className="py-12 lg:py-20">
+      <div className="max-w-6xl mx-auto px-5 lg:px-8">
+        <div className="glass rv p-6 sm:p-10 overflow-hidden">
+          <div className="grid lg:grid-cols-[0.8fr_1.6fr] gap-10 items-start">
+            <div>
+              <p className="text-glow text-sm tracking-widest mb-3">Services</p>
+              <h2 className="h2">End-to-end <span className="serif-i">digital</span> solutions for your goals.</h2>
+              <div className="planet mt-10 float" aria-hidden="true" />
+            </div>
+            <div className="grid sm:grid-cols-2 gap-x-8 gap-y-9">
+              {SERVICES.map((s, i) => (
+                <div key={s.title} className="flex gap-4">
+                  <span className="grid place-items-center shrink-0 w-12 h-12 rounded-full border border-glow/50 text-glow bg-glow/10 shadow-[0_0_24px_rgba(244,114,182,.25)]">
+                    <Icon d={SERVICE_ICONS[i]} />
+                  </span>
+                  <div>
+                    <h3 className="font-medium">{s.title}</h3>
+                    <p className="text-mist text-[0.9rem] mt-1.5 leading-relaxed">{s.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
-        <div className="mt-24">
-          <h2 className="h2">Toolbox</h2>
-          <dl className="mt-10">
-            {TOOLBOX.map((t) => (
-              <div key={t.label} className="grid md:grid-cols-[10rem_1fr] gap-2 md:gap-10 py-6 border-t border-chalk/15 last:border-b">
-                <dt className="font-extrabold text-marigold text-xl">{t.label}</dt>
-                <dd className="text-xl sm:text-2xl leading-snug max-w-3xl">{t.text}</dd>
-              </div>
-            ))}
-          </dl>
+        <div className="rv mt-14 text-center">
+          <p className="text-glow text-sm tracking-widest">Tools I use every day</p>
+          <div className="carousel mt-4" role="img" aria-label={`Technologies: ${TECH.join(", ")}`}>
+            <div className="carousel-in" aria-hidden="true">
+              {TECH.map((t, i) => (<div key={t} className="carousel-item" style={{ "--i": i }}>{t}</div>))}
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -356,18 +286,66 @@ function Journey() {
 /* ---------------- Process ---------------- */
 function Process() {
   return (
-    <section id="process" className="bg-deep py-24 lg:py-28">
-      <div className="max-w-6xl mx-auto px-6 lg:px-8">
-        <h2 className="h2">How a project runs</h2>
-        <ol className="mt-14 grid sm:grid-cols-2 lg:grid-cols-4 gap-x-10 gap-y-12">
-          {PROCESS_STEPS.map((s) => (
-            <li key={s.num}>
-              <span className="text-5xl font-extrabold text-marigold tabular-nums leading-none">{s.num}</span>
-              <h3 className="text-xl font-bold mt-4">{s.title}</h3>
-              <p className="text-mist mt-2">{s.desc}</p>
-            </li>
-          ))}
-        </ol>
+    <section id="process" className="py-16 lg:py-24">
+      <div className="max-w-6xl mx-auto px-5 lg:px-8">
+        <div className="glass p-6 sm:p-10">
+          <p className="text-glow text-sm tracking-widest mb-3">My process</p>
+          <h2 className="h2 max-w-xl">A clear, <span className="serif-i">human-centred</span> way to ship a project.</h2>
+
+          <div className="proc mt-14">
+            <div className="proc-line" aria-hidden="true"><i /></div>
+            <ol className="relative grid sm:grid-cols-2 lg:grid-cols-4 gap-10">
+              {PROCESS_STEPS.map((s, i) => (
+                <li key={s.num}>
+                  <span className="node"><Icon d={PROCESS_ICONS[i]} /></span>
+                  <p className="mt-5 text-glow text-sm font-medium tabular-nums">{s.num}</p>
+                  <h3 className="text-lg font-medium">{s.title}</h3>
+                  <p className="text-mist text-[0.9rem] mt-2 leading-relaxed max-w-[16rem]">{s.desc}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- About + Journey ---------------- */
+function TimelineItem({ when, title, where, desc }) {
+  return (
+    <li className="tl-item">
+      <p className="text-glow text-sm">{when}</p>
+      <h3 className="font-medium mt-1 leading-snug">{title}</h3>
+      <p className="text-mist text-sm">{where}</p>
+      <p className="mt-2 text-[0.9rem] text-chalk/75 max-w-md leading-relaxed">{desc}</p>
+    </li>
+  );
+}
+
+function About() {
+  return (
+    <section id="about" className="py-16 lg:py-24">
+      <div className="max-w-6xl mx-auto px-5 lg:px-8">
+        <div className="rv grid lg:grid-cols-2 gap-8 lg:gap-16 items-end">
+          <h2 className="h2">Designer's eye, <span className="serif-i">developer's</span> hands.</h2>
+          <p className="text-mist leading-relaxed max-w-lg">
+            I design screens in Figma and then build them myself in Django, React or Flutter, so what you approve is what gets shipped.
+            I care about the parts people never see: load times, clean data, and forms that actually reach you.
+            Based in {SITE.location}, studying BS Data Science at DHA Suffa University.
+          </p>
+        </div>
+
+        <div className="mt-12 grid lg:grid-cols-2 gap-6">
+          <div className="glass rv p-6 sm:p-8">
+            <h3 className="text-xl font-medium mb-7">Experience</h3>
+            <ol className="tl">{EXPERIENCE.map((e) => <TimelineItem key={e.title + e.when} {...e} />)}</ol>
+          </div>
+          <div className="glass rv p-6 sm:p-8" style={{ "--d": "120ms" }}>
+            <h3 className="text-xl font-medium mb-7">Education</h3>
+            <ol className="tl">{EDUCATION.map((e) => <TimelineItem key={e.title} {...e} />)}</ol>
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -377,83 +355,88 @@ function Process() {
 function Contact() {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(SITE.email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      window.location.href = `mailto:${SITE.email}`;
-    }
+    try { await navigator.clipboard.writeText(SITE.email); setCopied(true); setTimeout(() => setCopied(false), 2000); }
+    catch { window.location.href = `mailto:${SITE.email}`; }
   };
-
   return (
-    <section id="contact" className="py-24 lg:py-32">
-      <div className="max-w-6xl mx-auto px-6 lg:px-8 grid lg:grid-cols-[0.9fr_1.1fr] gap-16 lg:gap-24">
-        <div>
-          <h2 className="h2">Tell me what you want to build.</h2>
-          <p className="mt-6 text-lg text-mist max-w-md">I reply within a day, usually sooner. A few lines about the project is enough to start.</p>
+    <section id="contact" className="py-16 lg:py-24">
+      <div className="max-w-6xl mx-auto px-5 lg:px-8">
+        <div className="glass rv p-6 sm:p-10 grid lg:grid-cols-[0.55fr_0.9fr_1.2fr] gap-10 items-center">
+          <div className="window-art hidden lg:block" aria-hidden="true"><i className="moon" /><i className="m1" /><i className="m2" /></div>
 
-          <div className="mt-10 space-y-6">
-            <div>
-              <p className="text-mist text-sm">Email</p>
-              <div className="flex flex-wrap items-center gap-3 mt-1">
-                <a href={`mailto:${SITE.email}`} className="ulink text-xl sm:text-2xl font-bold break-all">{SITE.email}</a>
-                <button onClick={copy} className="text-sm font-semibold border-2 border-chalk/30 rounded-full px-3 py-1 hover:border-marigold hover:text-marigold transition-colors" aria-live="polite">
-                  {copied ? "Email copied" : "Copy"}
-                </button>
-              </div>
-            </div>
-            <div>
-              <p className="text-mist text-sm">WhatsApp</p>
-              <a href={SITE.whatsapp} target="_blank" rel="noopener noreferrer" className="ulink text-xl sm:text-2xl font-bold mt-1 inline-block">{SITE.phone}</a>
-            </div>
-            <div>
-              <p className="text-mist text-sm">Elsewhere</p>
-              <p className="mt-1 text-xl font-bold flex gap-6">
-                <a href={SITE.github} target="_blank" rel="noopener noreferrer" className="ulink">GitHub</a>
-                <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer" className="ulink">LinkedIn</a>
-              </p>
-            </div>
+          <div>
+            <p className="text-glow text-sm tracking-widest mb-3">Have a project in mind?</p>
+            <h2 className="h2">Let's build something <span className="serif-i">meaningful</span> together.</h2>
+            <ul className="mt-8 space-y-4 text-[0.95rem]">
+              <li className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <Icon d={I.mail} className="w-5 h-5 text-glow shrink-0" />
+                <a href={`mailto:${SITE.email}`} className="ulink break-all">{SITE.email}</a>
+                <button onClick={copy} className="text-xs border border-white/20 rounded-full px-2.5 py-0.5 hover:border-glow hover:text-glow transition-colors" aria-live="polite">{copied ? "Copied" : "Copy"}</button>
+              </li>
+              <li className="flex items-center gap-3">
+                <Icon d={I.phone} className="w-5 h-5 text-glow shrink-0" />
+                <a href={SITE.whatsapp} target="_blank" rel="noopener noreferrer" className="ulink">{SITE.phone} (WhatsApp)</a>
+              </li>
+              <li className="flex items-center gap-3"><Icon d={I.pin} className="w-5 h-5 text-glow shrink-0" /><span>{SITE.location}</span></li>
+            </ul>
           </div>
-        </div>
 
-        <ContactForm />
+          <ContactForm />
+        </div>
       </div>
     </section>
   );
 }
 
-/* ---------------- Footer ---------------- */
 function Footer() {
   return (
-    <footer className="bg-deep py-10">
-      <div className="max-w-6xl mx-auto px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-mist text-sm">
+    <footer className="pb-10 pt-6">
+      <div className="max-w-6xl mx-auto px-5 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-5 text-sm text-mist">
         <p>© {new Date().getFullYear()} {SITE.name}. Made in Karachi.</p>
-        <button
-          onClick={() => window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" })}
-          className="ulink hover:text-chalk"
-        >
-          Back to top
-        </button>
+        <p className="flex items-center gap-6">
+          <a href={SITE.github} target="_blank" rel="noopener noreferrer" className="ulink hover:text-chalk">GitHub</a>
+          <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer" className="ulink hover:text-chalk">LinkedIn</a>
+          <button onClick={() => window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" })} className="ulink hover:text-chalk">Back to top</button>
+        </p>
       </div>
     </footer>
   );
 }
 
-export default function App() {
+function ScrollProgress() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const on = () => {
+      const h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+      if (ref.current) ref.current.style.transform = `scaleX(${max > 0 ? h.scrollTop / max : 0})`;
+    };
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
   return (
-    <div className="min-h-screen">
+    <div className="fixed top-0 inset-x-0 h-[3px] z-[60] pointer-events-none" aria-hidden="true">
+      <div ref={ref} className="h-full origin-left bg-gradient-to-r from-glow to-violet" style={{ transform: "scaleX(0)" }} />
+    </div>
+  );
+}
+
+export default function App() {
+  useReveal();
+  return (
+    <div className="min-h-screen relative">
+      <Background />
       <ScrollProgress />
       <Header />
-      <main>
+      <main className="relative z-[1]">
         <Hero />
-        <About />
         <Work />
-        <Journey />
+        <Services />
         <Process />
+        <About />
         <Contact />
       </main>
-      <Footer />
+      <div className="relative z-[1]"><Footer /></div>
       <StickyWhatsApp />
       <ChatWidget />
     </div>

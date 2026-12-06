@@ -138,3 +138,8 @@ export const TOOLBOX = [
   { label: "Design", text: "Figma, UI and UX design, wireframes and prototypes, responsive layouts, graphic design" },
   { label: "Also", text: "Data science, AI chatbots, SQL, MS Office, and teaching web design and IT" },
 ];
+
+export const TECH = [
+  "Django", "Python", "React", "Flutter", "PostgreSQL", "Supabase",
+  "Figma", "Firebase", "Shopify", "Tailwind", "Git", "WordPress",
+];
