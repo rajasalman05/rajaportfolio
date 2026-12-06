@@ -1,20 +1,17 @@
 import React, { useEffect, useRef, useState } from "react";
 import ChatWidget from "./components/ChatWidget.jsx";
-import Reveal from "./components/Reveal.jsx";
 import StickyWhatsApp from "./components/StickyWhatsApp.jsx";
 import ContactForm from "./components/ContactForm.jsx";
-import { useReveal } from "./hooks/useReveal.js";
-import { SITE, ROLES, STATS, MARQUEE, PROJECTS, FILTERS, SKILLS, EXPERIENCE, EDUCATION, PROCESS_STEPS } from "./data.js";
+import { SITE, PROJECTS, SERVICES, TOOLBOX, EXPERIENCE, EDUCATION, PROCESS_STEPS } from "./data.js";
 
 const NAV_LINKS = [
+  { href: "#work", label: "Work" },
   { href: "#about", label: "About" },
-  { href: "#skills", label: "Skills" },
-  { href: "#projects", label: "Projects" },
-  { href: "#experience", label: "Journey" },
-  { href: "#process", label: "Process" },
+  { href: "#journey", label: "Journey" },
+  { href: "#contact", label: "Contact" },
 ];
 
-const NAV_OFFSET = 84;
+const NAV_OFFSET = 80;
 
 const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -22,42 +19,50 @@ const prefersReducedMotion = () =>
 function smoothScrollTo(id) {
   const target = document.querySelector(id);
   if (!target) return;
-  const top = target.getBoundingClientRect().top + window.scrollY - NAV_OFFSET;
+  const top = target.getBoundingClientRect().top + window.scrollY - (id === "#home" ? 0 : NAV_OFFSET);
   window.scrollTo({ top, behavior: prefersReducedMotion() ? "auto" : "smooth" });
 }
 
-/* ---------------- Scroll progress bar ---------------- */
+/* ---------------- Scroll progress ---------------- */
 function ScrollProgress() {
-  const [width, setWidth] = useState(0);
-
+  const ref = useRef(null);
   useEffect(() => {
     const onScroll = () => {
       const h = document.documentElement;
-      const scrollableHeight = h.scrollHeight - h.clientHeight;
-      setWidth(scrollableHeight > 0 ? (h.scrollTop / scrollableHeight) * 100 : 0);
+      const max = h.scrollHeight - h.clientHeight;
+      if (ref.current) ref.current.style.transform = `scaleX(${max > 0 ? h.scrollTop / max : 0})`;
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-
   return (
-    <div
-      role="progressbar"
-      aria-valuenow={Math.round(width)}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-label="Page scroll progress"
-      className="fixed top-0 left-0 h-[2px] bg-grad-primary z-[60] transition-all duration-75"
-      style={{ width: `${width}%` }}
-    />
+    <div className="fixed top-0 inset-x-0 h-[3px] z-[60] pointer-events-none" aria-hidden="true">
+      <div ref={ref} className="h-full bg-marigold origin-left" style={{ transform: "scaleX(0)" }} />
+    </div>
   );
 }
 
-/* ---------------- Navbar ---------------- */
-function Navbar() {
+/* ---------------- Karachi clock ---------------- */
+function KarachiTime({ className = "" }) {
+  const fmt = () =>
+    new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Karachi", hour: "numeric", minute: "2-digit" }).format(new Date());
+  const [time, setTime] = useState(fmt);
+  useEffect(() => {
+    const id = setInterval(() => setTime(fmt()), 20000);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <span className={className}>
+      Karachi, <time className="tabular-nums">{time}</time>
+    </span>
+  );
+}
+
+/* ---------------- Header ---------------- */
+function Header() {
   const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -67,84 +72,62 @@ function Navbar() {
   }, []);
 
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape") setMenuOpen(false);
-    };
-    if (menuOpen) {
-      window.addEventListener("keydown", handleKeyDown);
-    }
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [menuOpen]);
+    if (!open) return;
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   const go = (href) => (e) => {
     e.preventDefault();
-    setMenuOpen(false);
+    setOpen(false);
     smoothScrollTo(href);
   };
 
   return (
-    <header className="fixed top-0 inset-x-0 z-50 transition-all duration-300">
-      <nav
-        aria-label="Main Navigation"
-        className={`max-w-6xl mx-auto flex items-center justify-between px-6 lg:px-8 transition-all duration-300 ${
-          scrolled ? "navbar-scrolled py-3.5" : "py-5"
-        }`}
-      >
-        <a href="#home" onClick={go("#home")} className="flex items-center gap-2.5 group">
-          <span className="grid place-items-center w-9 h-9 rounded-xl bg-grad-primary text-ink font-display font-bold text-sm shadow-glow-teal group-hover:scale-105 transition-transform duration-300">
-            RSN
-          </span>
-          <span className="font-display font-semibold tracking-tight text-fg hidden sm:block">
-            Raja Salman Nadeem
-          </span>
+    <header className={`fixed top-0 inset-x-0 z-50 transition-colors duration-300 ${scrolled || open ? "bg-harbour/90 backdrop-blur-md" : ""}`}>
+      <nav aria-label="Main" className="max-w-6xl mx-auto px-6 lg:px-8 h-[72px] flex items-center justify-between">
+        <a href="#home" onClick={go("#home")} className="flex items-center gap-3" aria-label="Raja Salman Nadeem, back to top">
+          <span className="grid place-items-center h-10 px-3 rounded-lg bg-marigold text-harbour font-extrabold tracking-tight">RSN</span>
+          <span className="hidden sm:block font-bold">Raja Salman Nadeem</span>
         </a>
 
-        <ul className="hidden md:flex items-center gap-8 text-sm text-fg-dim">
-          {NAV_LINKS.map((link) => (
-            <li key={link.href}>
-              <a href={link.href} onClick={go(link.href)} className="nav-link">
-                {link.label}
-              </a>
+        <ul className="hidden md:flex items-center gap-9 text-[0.95rem]">
+          {NAV_LINKS.map((l) => (
+            <li key={l.href}>
+              <a href={l.href} onClick={go(l.href)} className="ulink text-mist hover:text-chalk">{l.label}</a>
             </li>
           ))}
         </ul>
 
-        <a
-          href="#contact"
-          onClick={go("#contact")}
-          className="hidden md:inline-flex items-center gap-2 rounded-full border border-white/15 px-5 py-2.5 text-sm font-medium text-fg hover:border-brand-teal/60 hover:text-brand-teal hover:shadow-glow-teal transition-all duration-300"
-        >
-          Let's talk
-        </a>
-
-        <button
-          aria-label="Toggle menu"
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((v) => !v)}
-          className="md:hidden grid place-items-center w-10 h-10 rounded-lg border border-white/10 text-fg focus:outline-none focus:ring-2 focus:ring-brand-teal"
-        >
-          {menuOpen ? (
-            <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-          ) : (
-            <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
-          )}
-        </button>
+        <div className="flex items-center gap-4">
+          <KarachiTime className="hidden lg:block text-sm text-mist" />
+          <a href="#contact" onClick={go("#contact")} className="btn btn--solid !py-2.5 !px-5 !text-sm hidden md:inline-flex">
+            Start a project
+          </a>
+          <button
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+            className="md:hidden grid place-items-center w-11 h-11 rounded-lg border-2 border-chalk/30"
+          >
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              {open ? <path strokeLinecap="round" d="M6 18L18 6M6 6l12 12" /> : <path strokeLinecap="round" d="M4 7h16M4 12h16M4 17h16" />}
+            </svg>
+          </button>
+        </div>
       </nav>
 
-      {menuOpen && (
-        <div className="md:hidden bg-surface/95 backdrop-blur border-t border-white/8">
-          <ul className="flex flex-col px-6 py-4 gap-4 text-sm text-fg-dim">
-            {NAV_LINKS.map((link) => (
-              <li key={link.href}>
-                <a href={link.href} onClick={go(link.href)} className="block py-1 hover:text-brand-teal transition-colors">
-                  {link.label}
-                </a>
+      {open && (
+        <div className="md:hidden border-t border-chalk/10">
+          <ul className="px-6 py-5 flex flex-col gap-1 text-xl font-bold">
+            {NAV_LINKS.map((l) => (
+              <li key={l.href}>
+                <a href={l.href} onClick={go(l.href)} className="block py-2">{l.label}</a>
               </li>
             ))}
-            <li>
-              <a href="#contact" onClick={go("#contact")} className="block py-1 text-brand-teal">
-                Let's talk →
-              </a>
+            <li className="pt-3">
+              <a href="#contact" onClick={go("#contact")} className="btn btn--solid w-full">Start a project</a>
             </li>
           </ul>
         </div>
@@ -153,425 +136,217 @@ function Navbar() {
   );
 }
 
-/* ---------------- Animated counter ---------------- */
-function Counter({ target, suffix = "+" }) {
-  const { ref, visible } = useReveal();
-  const [value, setValue] = useState(0);
-
-  useEffect(() => {
-    if (!visible) return;
-    if (prefersReducedMotion()) { setValue(target); return; }
-
-    const duration = 1400;
-    const start = performance.now();
-    let frame;
-
-    const step = (now) => {
-      const p = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - p, 3);
-      setValue(Math.round(eased * target));
-      if (p < 1) frame = requestAnimationFrame(step);
-    };
-
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
-  }, [visible, target]);
-
+/* ---------------- Hero ---------------- */
+function Badge() {
   return (
-    <span ref={ref} className="counter">
-      {value}{suffix}
-    </span>
+    <svg viewBox="0 0 200 200" className="w-full h-full" aria-hidden="true">
+      <defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
+      <g className="spin-slow" style={{ transformOrigin: "100px 100px" }}>
+        <text fill="#0A1F44" fontSize="16" fontWeight="800">
+          <textPath href="#circ" textLength="486" lengthAdjust="spacing">Full-stack developer · UI/UX designer · Data science · </textPath>
+        </text>
+      </g>
+    </svg>
   );
 }
 
-/* ---------------- Hero ---------------- */
 function Hero() {
-  const [typed, setTyped] = useState("");
-
-  useEffect(() => {
-    if (prefersReducedMotion()) { 
-      setTyped(ROLES[0]); 
-      return; 
-    }
-
-    let roleIndex = 0;
-    let charIndex = 0;
-    let deleting = false;
-    let timeoutId = null;
-
-    const TYPE_SPEED = 65;
-    const DELETE_SPEED = 35;
-    const HOLD = 1400;
-
-    const tick = () => {
-      const current = ROLES[roleIndex];
-      
-      if (!deleting) {
-        charIndex++;
-        setTyped(current.slice(0, charIndex));
-        if (charIndex === current.length) {
-          deleting = true;
-          timeoutId = setTimeout(tick, HOLD);
-          return;
-        }
-        timeoutId = setTimeout(tick, TYPE_SPEED);
-      } else {
-        charIndex--;
-        setTyped(current.slice(0, charIndex));
-        if (charIndex === 0) {
-          deleting = false;
-          roleIndex = (roleIndex + 1) % ROLES.length;
-        }
-        timeoutId = setTimeout(tick, DELETE_SPEED);
-      }
-    };
-
-    tick();
-
-    return () => {
-      if (timeoutId) clearTimeout(timeoutId);
-    };
-  }, []);
-
   return (
-    <section id="home" className="relative overflow-hidden pt-40 pb-28 lg:pt-48 lg:pb-36">
-      <div className="glow-orb glow-orb--teal" aria-hidden="true" />
-      <div className="glow-orb glow-orb--magenta" aria-hidden="true" />
+    <section id="home" className="relative overflow-hidden pt-28 pb-24 lg:pt-28 lg:pb-28">
+      <div className="max-w-6xl mx-auto px-6 lg:px-8 grid lg:grid-cols-[1.25fr_0.75fr] gap-14 lg:gap-8 items-center">
+        <div>
+          <p lang="ur" dir="rtl" className="font-urdu text-marigold text-2xl sm:text-3xl leading-[2.2] fade-in text-right lg:text-left" style={{ "--d": "100ms" }}>
+            السلام علیکم
+          </p>
 
-      <div className="max-w-6xl mx-auto px-6 lg:px-8 grid lg:grid-cols-[1.15fr_0.85fr] gap-16 items-center">
-        <Reveal type="up">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-surface/60 px-4 py-1.5 text-xs text-fg-dim mb-7">
-            <span className="relative flex w-2 h-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-teal opacity-60" />
-              <span className="relative inline-flex rounded-full w-2 h-2 bg-brand-teal" />
-            </span>
-            Available for freelance work
-          </div>
-
-          <p className="text-fg-dim text-base sm:text-lg mb-3">Full-stack development &amp; interface design</p>
-          <h1 className="font-display font-semibold text-4xl sm:text-5xl lg:text-6xl leading-[1.08] tracking-tight">
-            <span className="bg-grad-primary bg-clip-text text-transparent">Raja Salman Nadeem</span>
+          <h1 className="display hero-name mt-1" aria-label="Raja Salman Nadeem">
+            <span className="line" aria-hidden="true"><span style={{ "--i": 0 }}>Raja</span></span>
+            <span className="line" aria-hidden="true"><span style={{ "--i": 1 }} className="text-marigold">Salman</span></span>
+            <span className="line" aria-hidden="true"><span style={{ "--i": 2 }}>Nadeem</span></span>
           </h1>
 
-          <p className="mt-5 text-lg sm:text-xl text-fg-dim h-8">
-            I work as a <span className="text-fg font-medium">{typed}</span>
-            <span className="typed-cursor" aria-hidden="true">|</span>
+          <p className="mt-9 max-w-xl text-xl sm:text-2xl leading-snug text-chalk fade-in" style={{ "--d": "800ms" }}>
+            I build websites, apps and interfaces for schools, shops and small businesses in Karachi and beyond.
           </p>
 
-          <p className="mt-6 max-w-lg text-fg-dim leading-relaxed">
-            I craft visually striking interfaces, custom graphic branding and scalable web applications, powered by
-            intelligent, data-driven systems. Recent work spans learning platforms, mobile apps and online stores.
-          </p>
-
-          <div className="mt-9 flex flex-wrap items-center gap-4">
-            <a
-              href="#projects"
-              onClick={(e) => { e.preventDefault(); smoothScrollTo("#projects"); }}
-              className="btn-magnetic inline-flex items-center gap-2 rounded-full bg-grad-primary text-ink font-semibold px-7 py-3.5 text-sm shadow-glow-teal hover:shadow-[0_0_55px_-6px_rgba(45,212,196,.6)] transition-all duration-300"
-            >
-              View my work
-            </a>
-            <a
-              href="#contact"
-              onClick={(e) => { e.preventDefault(); smoothScrollTo("#contact"); }}
-              className="btn-magnetic inline-flex items-center gap-2 rounded-full border border-white/15 px-7 py-3.5 text-sm font-medium text-fg hover:border-brand-magenta/60 hover:text-brand-magenta hover:shadow-glow-magenta transition-all duration-300"
-            >
+          <div className="mt-9 flex flex-wrap items-center gap-4 fade-in" style={{ "--d": "950ms" }}>
+            <a href="#contact" onClick={(e) => { e.preventDefault(); smoothScrollTo("#contact"); }} className="btn btn--solid">
               Start a project
             </a>
-            <a
-              href={SITE.cv}
-              download="Raja_Salman_Nadeem_CV.pdf"
-              className="btn-magnetic inline-flex items-center gap-2 rounded-full px-5 py-3.5 text-sm font-medium text-fg-dim hover:text-brand-teal transition-colors duration-300"
-            >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" /></svg>
+            <a href={SITE.cv} download="Raja_Salman_Nadeem_CV.pdf" className="btn btn--line">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" /></svg>
               Download CV
             </a>
           </div>
+        </div>
 
-          <div className="mt-12 grid grid-cols-3 max-w-sm gap-6 border-t border-white/8 pt-8">
-            {STATS.map((st) => (
-              <div key={st.label}>
-                <p className="font-display text-2xl font-semibold text-fg"><Counter target={st.target} suffix={st.suffix} /></p>
-                <p className="text-xs text-fg-faint mt-1">{st.label}</p>
-              </div>
-            ))}
-          </div>
-        </Reveal>
-
-        <Reveal type="fade" delay={150} className="relative mx-auto w-full max-w-sm aspect-square">
-          <div className="hero-ring absolute inset-0 rounded-full" aria-hidden="true" />
-          <div className="absolute inset-[14%] rounded-full bg-surface border border-white/10 grid place-items-center overflow-hidden shadow-2xl">
-            <span className="absolute font-display text-6xl font-semibold bg-grad-accent bg-clip-text text-transparent" aria-hidden="true">RSN</span>
+        <div className="relative mx-auto w-full max-w-[22rem] lg:max-w-none fade-in" style={{ "--d": "500ms" }}>
+          <div className="arch aspect-[4/5] relative">
+            <span className="absolute inset-0 grid place-items-center font-extrabold text-harbour text-7xl" aria-hidden="true">RSN</span>
             <img
               src={SITE.photo}
               alt="Raja Salman Nadeem"
-              width="400" height="400"
+              width="560" height="700"
               fetchpriority="high"
               className="relative w-full h-full object-cover object-top"
               onError={(e) => { e.currentTarget.style.display = "none"; }}
             />
           </div>
-          <div className="float-badge float-badge--1 hidden sm:flex" style={{ top: "6%", left: "-8%" }}>Python</div>
-          <div className="float-badge float-badge--2 hidden sm:flex" style={{ bottom: "12%", left: "-10%" }}>Django</div>
-          <div className="float-badge float-badge--3 hidden sm:flex" style={{ top: "38%", right: "-12%" }}>Figma</div>
-        </Reveal>
+          <div className="absolute -left-3 sm:-left-8 bottom-6 w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-marigold border-[3px] border-chalk grid place-items-center">
+            <div className="absolute inset-1"><Badge /></div>
+            <span className="relative font-extrabold text-harbour text-3xl leading-none">RSN</span>
+          </div>
+        </div>
       </div>
     </section>
   );
 }
 
-/* ---------------- About / Services ---------------- */
-function ServiceCard({ icon, title, desc, span }) {
-  return (
-    <div className={`service-card ${span ? "sm:col-span-2" : ""}`}>
-      <div className="service-icon" aria-hidden="true">{icon}</div>
-      <h3 className="font-display font-semibold text-lg mt-4">{title}</h3>
-      <p className="text-sm text-fg-dim mt-2 leading-relaxed">{desc}</p>
-    </div>
-  );
-}
-
+/* ---------------- About ---------------- */
 function About() {
+  const rows = [
+    ["Based in", "Karachi, Pakistan"],
+    ["Studying", "BS Data Science at DHA Suffa University, 2026 to 2030"],
+    ["Teaching", "Web design and IT, as an instructor"],
+    ["Works on", "Django web apps, Figma interfaces and Flutter apps"],
+  ];
   return (
-    <section id="about" className="py-28 border-t border-white/6">
-      <div className="max-w-6xl mx-auto px-6 lg:px-8 grid lg:grid-cols-2 gap-14">
-        <Reveal type="up">
-          <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight">What I do</h2>
-          <p className="mt-5 text-fg-dim leading-relaxed max-w-md">
-            I'm a full-stack developer and designer focused on building complete products — not just screens or
-            endpoints. Most projects start on a whiteboard, move through Figma, and end up as a Django or Flutter
-            app running in production. I care about the parts users never see: load times, clean data models, and
-            forms that actually work.
+    <section id="about" className="bg-deep py-24 lg:py-32">
+      <div className="max-w-6xl mx-auto px-6 lg:px-8 grid lg:grid-cols-2 gap-14 lg:gap-24">
+        <div>
+          <h2 className="h2">Designer's eye, developer's hands.</h2>
+          <p className="mt-7 text-lg text-mist max-w-[34rem]">
+            I design the screens in Figma and then build them myself in Django, React or Flutter, so what you approve is
+            what gets shipped. I care about the parts people never see: load times, clean data, and forms that actually
+            reach you.
           </p>
-          <p className="mt-4 text-fg-dim leading-relaxed max-w-md">
-            Lately I've been building learning platforms, service-delivery apps, and the kind of small business
-            tools that save someone an afternoon of spreadsheet work every week.
+          <p className="mt-4 text-lg text-mist max-w-[34rem]">
+            Lately that means learning platforms, service-delivery apps and the small business tools that save someone a
+            few hours of spreadsheet work every week.
           </p>
-          <dl className="mt-8 grid grid-cols-1 gap-3 text-sm max-w-md">
-            <div className="fact"><dt>Based in</dt><dd>{SITE.location}</dd></div>
-            <div className="fact"><dt>Studying</dt><dd>BS Data Science, DHA Suffa University</dd></div>
-            <div className="fact"><dt>Focus</dt><dd>Full-stack web · UI/UX · AI</dd></div>
-          </dl>
-          <a
-            href="#contact"
-            onClick={(e) => { e.preventDefault(); smoothScrollTo("#contact"); }}
-            className="mt-8 inline-flex items-center gap-2 text-brand-teal text-sm font-medium link-underline"
-          >
-            Work with me
-          </a>
-        </Reveal>
+        </div>
 
-        <Reveal type="up" delay={120} className="grid sm:grid-cols-2 gap-5">
-          <ServiceCard
-            span
-            icon={<svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.6"><path strokeLinecap="round" strokeLinejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" /></svg>}
-            title="Web Development"
-            desc="Django and React applications built for speed, clean data models, and easy maintenance — from first commit to deployment."
-          />
-          <ServiceCard
-            icon={<svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.6"><path strokeLinecap="round" strokeLinejoin="round" d="M9.53 16.122a3 3 0 00-5.78 1.128 2.25 2.25 0 01-2.4 2.245 4.5 4.5 0 008.4-2.245c0-.399-.078-.78-.22-1.128zm0 0a15.998 15.998 0 003.388-1.62" /></svg>}
-            title="UI/UX Design"
-            desc="Interfaces designed in Figma with real content, then built to match — no gap between the mockup and the shipped product."
-          />
-          <ServiceCard
-            icon={<svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.6"><path strokeLinecap="round" strokeLinejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.836l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75" /></svg>}
-            title="E-commerce Solutions"
-            desc="Storefronts, checkout flows, and inventory dashboards that hold up under real traffic and real orders."
-          />
-          <ServiceCard
-            span
-            icon={<svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.6"><path strokeLinecap="round" strokeLinejoin="round" d="M9.53 16.122a3 3 0 00-5.78 1.128M9.53 16.122L15 6.75" /></svg>}
-            title="Brand Identity"
-            desc="Logos, color systems, and type scales that carry through consistently from a business card to a full web app."
-          />
-        </Reveal>
+        <dl className="self-center">
+          {rows.map(([k, v]) => (
+            <div key={k} className="grid grid-cols-[6.5rem_1fr] sm:grid-cols-[8rem_1fr] gap-4 py-5 border-t border-chalk/15 last:border-b">
+              <dt className="text-mist">{k}</dt>
+              <dd className="font-semibold text-lg leading-snug">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <div className="max-w-6xl mx-auto px-6 lg:px-8 mt-24">
+        <h2 className="h2">What I can build for you</h2>
+        <div className="mt-12">
+          {SERVICES.map((s) => (
+            <div key={s.title} className="svc">
+              <h3>{s.title}</h3>
+              <p className="text-mist text-lg max-w-md">{s.desc}</p>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
 }
 
-/* ---------------- Tech marquee ---------------- */
-function Marquee() {
-  const items = [...MARQUEE, ...MARQUEE];
+/* ---------------- Work ---------------- */
+function Work() {
+  const [hover, setHover] = useState(-1);
+  const prev = useRef(null);
+  const canHover = typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  const onMove = (e) => {
+    if (!canHover || !prev.current) return;
+    prev.current.style.left = `${e.clientX + 190}px`;
+    prev.current.style.top = `${e.clientY}px`;
+  };
+
   return (
-    <div className="marquee border-t border-white/6 py-5" aria-hidden="true">
-      <div className="marquee__track">
-        {items.map((t, i) => (
-          <span key={i} className="marquee__item">{t}</span>
-        ))}
+    <section id="work" className="on-marigold bg-marigold text-harbour py-24 lg:py-32" onMouseMove={onMove} onMouseLeave={() => setHover(-1)}>
+      <div className="max-w-6xl mx-auto px-6 lg:px-8">
+        <h2 className="h2">Things I've built</h2>
+        <p className="mt-5 text-lg max-w-lg font-medium">
+          Real projects for education, services and retail, from the database to the interface.
+        </p>
+
+        <ul className="mt-14">
+          {PROJECTS.map((p, i) => {
+            const main = p.live || p.code;
+            return (
+              <li key={p.title} className="work-row" onMouseEnter={() => setHover(i)}>
+                <div>
+                  <a href={main} target="_blank" rel="noopener noreferrer" className="work-title">{p.title}</a>
+                  <p className="mt-3 font-semibold">{p.kind}</p>
+                  <p className="mt-2 max-w-xl text-[1.05rem] leading-relaxed">{p.desc}</p>
+                  <p className="mt-3 text-sm font-semibold">{p.tags.join(", ")}</p>
+                </div>
+                <div className="flex flex-col gap-4 lg:items-end">
+                  <img src={p.image} alt={`${p.title} preview`} loading="lazy" width="440" height="275" className="work-thumb lg:hidden" />
+                  <div className="flex gap-6 font-bold">
+                    {p.live && (
+                      <a href={p.live} target="_blank" rel="noopener noreferrer" className="ulink">Live site</a>
+                    )}
+                    <a href={p.code} target="_blank" rel="noopener noreferrer" className="ulink">Source code</a>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       </div>
-    </div>
+
+      <div ref={prev} className={`work-preview hidden lg:block ${hover >= 0 ? "is-on" : ""}`} aria-hidden="true">
+        {hover >= 0 && <img src={PROJECTS[hover].image} alt="" />}
+      </div>
+    </section>
   );
 }
 
-/* ---------------- Skills ---------------- */
-function SkillBar({ name, level, visible, i }) {
+/* ---------------- Journey ---------------- */
+function TimelineItem({ when, title, where, desc }) {
   return (
-    <li>
-      <div className="flex justify-between text-sm mb-1.5">
-        <span className="text-fg">{name}</span>
-        <span className="font-mono text-xs text-fg-faint">{level}%</span>
-      </div>
-      <div className="skill-track" role="img" aria-label={`${name} ${level} percent`}>
-        <div
-          className="skill-fill"
-          style={{ width: visible ? `${level}%` : "0%", transitionDelay: `${i * 60}ms` }}
-        />
-      </div>
+    <li className="tl-item">
+      <p className="text-marigold font-bold">{when}</p>
+      <h3 className="text-xl font-bold mt-1 leading-snug">{title}</h3>
+      <p className="text-mist">{where}</p>
+      <p className="mt-2 text-chalk/85 max-w-md">{desc}</p>
     </li>
   );
 }
 
-function SkillGroup({ label, color, items, delay }) {
-  const { ref, visible } = useReveal();
+function Journey() {
   return (
-    <Reveal type="up" delay={delay}>
-      <h3 className="text-xs font-mono uppercase tracking-wider mb-6" style={{ color }}>{label}</h3>
-      <ul ref={ref} className="space-y-5">
-        {items.map(([name, level], i) => (
-          <SkillBar key={name} name={name} level={level} visible={visible} i={i} />
-        ))}
-      </ul>
-    </Reveal>
-  );
-}
-
-function Skills() {
-  return (
-    <section id="skills" className="py-28 border-t border-white/6 bg-surface/40">
+    <section id="journey" className="py-24 lg:py-32">
       <div className="max-w-6xl mx-auto px-6 lg:px-8">
-        <Reveal type="up"><h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight">Tools &amp; technologies</h2></Reveal>
-        <Reveal type="up" delay={80}><p className="mt-4 text-fg-dim max-w-lg">What I reach for most, split between coding and the professional side of a project.</p></Reveal>
+        <h2 className="h2">Where I've worked and studied</h2>
 
-        <div className="mt-14 grid md:grid-cols-2 gap-x-16 gap-y-12">
-          <SkillGroup label="Coding" color="#2dd4c4" delay={0} items={SKILLS.Coding} />
-          <SkillGroup label="Professional" color="#e23fd1" delay={120} items={SKILLS.Professional} />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ---------------- Experience & education ---------------- */
-function TimelineItem({ when, title, where, desc, tags, i }) {
-  return (
-    <Reveal type="up" delay={i * 70} as="li" className="timeline__item">
-      <span className="timeline__dot" aria-hidden="true" />
-      <p className="font-mono text-xs text-brand-teal">{when}</p>
-      <h3 className="font-display font-semibold text-lg mt-1">{title}</h3>
-      <p className="text-sm text-fg-faint">{where}</p>
-      <p className="text-sm text-fg-dim mt-3 leading-relaxed">{desc}</p>
-      {tags && (
-        <ul className="flex flex-wrap gap-2 mt-3">
-          {tags.map((t) => <li key={t} className="tag">{t}</li>)}
-        </ul>
-      )}
-    </Reveal>
-  );
-}
-
-function Experience() {
-  return (
-    <section id="experience" className="py-28 border-t border-white/6">
-      <div className="max-w-6xl mx-auto px-6 lg:px-8">
-        <Reveal type="up"><h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight">Experience &amp; education</h2></Reveal>
-        <Reveal type="up" delay={80}><p className="mt-4 text-fg-dim max-w-lg">Freelancing and teaching since 2024, now studying data science alongside.</p></Reveal>
-
-        <div className="mt-14 grid lg:grid-cols-2 gap-14">
+        <div className="mt-14 grid lg:grid-cols-2 gap-16">
           <div>
-            <h3 className="text-xs font-mono uppercase tracking-wider mb-8 text-brand-teal">Experience</h3>
-            <ol className="timeline">
-              {EXPERIENCE.map((e, i) => <TimelineItem key={e.title + e.when} {...e} i={i} />)}
+            <h3 className="text-2xl font-extrabold mb-8">Experience</h3>
+            <ol className="tl">
+              {EXPERIENCE.map((e) => <TimelineItem key={e.title + e.when} {...e} />)}
             </ol>
           </div>
           <div>
-            <h3 className="text-xs font-mono uppercase tracking-wider mb-8 text-brand-magenta">Education</h3>
-            <ol className="timeline timeline--magenta">
-              {EDUCATION.map((e, i) => <TimelineItem key={e.title} {...e} i={i} />)}
+            <h3 className="text-2xl font-extrabold mb-8">Education</h3>
+            <ol className="tl">
+              {EDUCATION.map((e) => <TimelineItem key={e.title} {...e} />)}
             </ol>
           </div>
         </div>
-      </div>
-    </section>
-  );
-}
 
-/* ---------------- Projects ---------------- */
-function ProjectCard({ project, i }) {
-  const ref = useRef(null);
-  const canTilt = typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches && !prefersReducedMotion();
-
-  const onMove = (e) => {
-    const el = ref.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const x = e.clientX - r.left;
-    const y = e.clientY - r.top;
-    el.style.setProperty("--mx", `${x}px`);
-    el.style.setProperty("--my", `${y}px`);
-    if (canTilt) {
-      const rx = ((y / r.height) - 0.5) * -6;
-      const ry = ((x / r.width) - 0.5) * 6;
-      el.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
-    }
-  };
-  const onLeave = () => { if (ref.current) ref.current.style.transform = ""; };
-
-  return (
-    <Reveal type="up" delay={(i % 2) * 90} as="article">
-      <div ref={ref} onMouseMove={onMove} onMouseLeave={onLeave} className="pcard">
-        <div className="pcard__media">
-          <img src={project.image} alt={`${project.title} preview`} loading="lazy" width="900" height="560" />
-          <span className="pcard__cat" style={{ color: project.color }}>{project.category}</span>
-        </div>
-        <div className="p-6">
-          <h3 className="font-display text-xl font-semibold">{project.title}</h3>
-          <p className="mt-2 text-sm text-fg-dim leading-relaxed">{project.desc}</p>
-          <ul className="flex flex-wrap gap-2 mt-4">
-            {project.tags.map((t) => <li key={t} className="tag">{t}</li>)}
-          </ul>
-          <div className="mt-5 flex gap-5 text-sm">
-            {project.live && (
-              <a href={project.live} target="_blank" rel="noopener noreferrer" className="link-underline text-fg font-medium">
-                Live site ↗
-              </a>
-            )}
-            {project.code && (
-              <a href={project.code} target="_blank" rel="noopener noreferrer" className="link-underline text-fg-dim">
-                Source code
-              </a>
-            )}
-          </div>
-        </div>
-      </div>
-    </Reveal>
-  );
-}
-
-function Projects() {
-  const [filter, setFilter] = useState("All");
-  const shown = PROJECTS.filter((p) => filter === "All" || p.category === filter);
-  return (
-    <section id="projects" className="py-28 border-t border-white/6">
-      <div className="max-w-6xl mx-auto px-6 lg:px-8">
-        <Reveal type="up"><h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight">Selected work</h2></Reveal>
-        <Reveal type="up" delay={80}><p className="mt-4 text-fg-dim max-w-lg">Real builds for education, services and retail, from the database to the interface.</p></Reveal>
-
-        <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Filter projects">
-          {FILTERS.map((f) => (
-            <button
-              key={f}
-              onClick={() => setFilter(f)}
-              aria-pressed={filter === f}
-              className={`filter-btn ${filter === f ? "filter-btn--active" : ""}`}
-            >
-              {f}
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-10 grid md:grid-cols-2 gap-8">
-          {shown.map((p, i) => <ProjectCard key={p.title} project={p} i={i} />)}
+        <div className="mt-24">
+          <h2 className="h2">Toolbox</h2>
+          <dl className="mt-10">
+            {TOOLBOX.map((t) => (
+              <div key={t.label} className="grid md:grid-cols-[10rem_1fr] gap-2 md:gap-10 py-6 border-t border-chalk/15 last:border-b">
+                <dt className="font-extrabold text-marigold text-xl">{t.label}</dt>
+                <dd className="text-xl sm:text-2xl leading-snug max-w-3xl">{t.text}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </div>
     </section>
@@ -581,120 +356,104 @@ function Projects() {
 /* ---------------- Process ---------------- */
 function Process() {
   return (
-    <section id="process" className="py-28 border-t border-white/6 bg-surface/40">
+    <section id="process" className="bg-deep py-24 lg:py-28">
       <div className="max-w-6xl mx-auto px-6 lg:px-8">
-        <Reveal type="up"><h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight">How a project runs</h2></Reveal>
-        <Reveal type="up" delay={80}><p className="mt-4 text-fg-dim max-w-lg">Four stages, start to finish, with no surprises in between.</p></Reveal>
-
-        <div className="mt-16 grid sm:grid-cols-2 lg:grid-cols-4 gap-8 relative">
-          <div className="hidden lg:block absolute top-6 left-[12%] right-[12%] h-px bg-white/8" />
-          {PROCESS_STEPS.map((step, i) => (
-            <Reveal key={step.num} type="up" delay={i * 100} className="relative">
-              <span className="process-num">{step.num}</span>
-              <h3 className="font-display font-semibold text-lg mt-5">{step.title}</h3>
-              <p className="text-sm text-fg-dim mt-2 leading-relaxed">{step.desc}</p>
-            </Reveal>
+        <h2 className="h2">How a project runs</h2>
+        <ol className="mt-14 grid sm:grid-cols-2 lg:grid-cols-4 gap-x-10 gap-y-12">
+          {PROCESS_STEPS.map((s) => (
+            <li key={s.num}>
+              <span className="text-5xl font-extrabold text-marigold tabular-nums leading-none">{s.num}</span>
+              <h3 className="text-xl font-bold mt-4">{s.title}</h3>
+              <p className="text-mist mt-2">{s.desc}</p>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   );
 }
 
-/* ---------------- Contact Section ---------------- */
+/* ---------------- Contact ---------------- */
 function Contact() {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(SITE.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.location.href = `mailto:${SITE.email}`;
+    }
+  };
+
   return (
-    <section id="contact" className="py-28 border-t border-white/6 bg-surface/40">
-      <div className="max-w-6xl mx-auto px-6 lg:px-8">
-        <Reveal type="up">
-          <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight mb-2">Start a project</h2>
-          <p className="text-fg-dim max-w-md mb-10">Tell me a bit about what you need — I reply within a day, usually sooner.</p>
-        </Reveal>
-        
-        <Reveal type="up" delay={100}>
-          <ContactForm />
-        </Reveal>
+    <section id="contact" className="py-24 lg:py-32">
+      <div className="max-w-6xl mx-auto px-6 lg:px-8 grid lg:grid-cols-[0.9fr_1.1fr] gap-16 lg:gap-24">
+        <div>
+          <h2 className="h2">Tell me what you want to build.</h2>
+          <p className="mt-6 text-lg text-mist max-w-md">I reply within a day, usually sooner. A few lines about the project is enough to start.</p>
+
+          <div className="mt-10 space-y-6">
+            <div>
+              <p className="text-mist text-sm">Email</p>
+              <div className="flex flex-wrap items-center gap-3 mt-1">
+                <a href={`mailto:${SITE.email}`} className="ulink text-xl sm:text-2xl font-bold break-all">{SITE.email}</a>
+                <button onClick={copy} className="text-sm font-semibold border-2 border-chalk/30 rounded-full px-3 py-1 hover:border-marigold hover:text-marigold transition-colors" aria-live="polite">
+                  {copied ? "Email copied" : "Copy"}
+                </button>
+              </div>
+            </div>
+            <div>
+              <p className="text-mist text-sm">WhatsApp</p>
+              <a href={SITE.whatsapp} target="_blank" rel="noopener noreferrer" className="ulink text-xl sm:text-2xl font-bold mt-1 inline-block">{SITE.phone}</a>
+            </div>
+            <div>
+              <p className="text-mist text-sm">Elsewhere</p>
+              <p className="mt-1 text-xl font-bold flex gap-6">
+                <a href={SITE.github} target="_blank" rel="noopener noreferrer" className="ulink">GitHub</a>
+                <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer" className="ulink">LinkedIn</a>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <ContactForm />
       </div>
     </section>
-  );
-}
-
-/* ---------------- Cursor glow + back to top ---------------- */
-function CursorGlow() {
-  const ref = useRef(null);
-  useEffect(() => {
-    const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    if (!fine || prefersReducedMotion()) return;
-    const el = ref.current;
-    let raf = 0, x = 0, y = 0;
-    const onMove = (e) => {
-      x = e.clientX; y = e.clientY;
-      if (!raf) raf = requestAnimationFrame(() => {
-        raf = 0;
-        el.style.transform = `translate(${x - 200}px, ${y - 200}px)`;
-        el.style.opacity = "1";
-      });
-    };
-    window.addEventListener("mousemove", onMove, { passive: true });
-    return () => { window.removeEventListener("mousemove", onMove); if (raf) cancelAnimationFrame(raf); };
-  }, []);
-  return <div ref={ref} className="cursor-glow" aria-hidden="true" />;
-}
-
-function BackToTop() {
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    const onScroll = () => setShow(window.scrollY > 700);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-  return (
-    <button
-      onClick={() => window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" })}
-      aria-label="Back to top"
-      className={`to-top ${show ? "to-top--show" : ""}`}
-    >
-      ↑
-    </button>
   );
 }
 
 /* ---------------- Footer ---------------- */
 function Footer() {
   return (
-    <footer className="border-t border-white/6 py-10">
-      <div className="max-w-6xl mx-auto px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <p className="text-sm text-fg-faint">© {new Date().getFullYear()} {SITE.name}. All rights reserved.</p>
-        <div className="flex items-center gap-6 text-sm text-fg-dim">
-          <a href={SITE.github} target="_blank" rel="noopener noreferrer" className="hover:text-brand-teal transition-colors">GitHub</a>
-          <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-brand-teal transition-colors">LinkedIn</a>
-          <a href={`mailto:${SITE.email}`} className="hover:text-brand-teal transition-colors">Email</a>
-        </div>
+    <footer className="bg-deep py-10">
+      <div className="max-w-6xl mx-auto px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-mist text-sm">
+        <p>© {new Date().getFullYear()} {SITE.name}. Made in Karachi.</p>
+        <button
+          onClick={() => window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" })}
+          className="ulink hover:text-chalk"
+        >
+          Back to top
+        </button>
       </div>
     </footer>
   );
 }
 
-/* ---------------- App ---------------- */
 export default function App() {
   return (
-    <div className="bg-ink text-fg font-sans antialiased selection:bg-brand-teal/30 min-h-screen">
+    <div className="min-h-screen">
       <ScrollProgress />
-      <Navbar />
+      <Header />
       <main>
         <Hero />
-        <Marquee />
         <About />
-        <Skills />
-        <Experience />
-        <Projects />
+        <Work />
+        <Journey />
         <Process />
         <Contact />
       </main>
       <Footer />
-      <CursorGlow />
-      <BackToTop />
       <StickyWhatsApp />
       <ChatWidget />
     </div>

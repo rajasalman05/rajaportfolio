@@ -130,14 +130,14 @@ export default function ChatWidget() {
   return (
     <div className="fixed bottom-24 right-6 z-50 flex flex-col items-end font-sans">
       {isOpen && (
-        <div className="mb-4 w-80 sm:w-96 h-[480px] bg-[#0c1017]/95 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden transition-all duration-300">
+        <div className="mb-4 w-80 sm:w-96 h-[480px] bg-deep/95 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden transition-all duration-300">
           {/* Header */}
           <div className="p-4 border-b border-white/10 flex items-center justify-between bg-white/5">
             <div className="flex items-center gap-3">
               <div className="w-3 h-3 rounded-full bg-emerald-400 animate-pulse" />
               <div>
-                <span className="font-mono text-sm font-semibold text-white block">RSN AI Assistant</span>
-                <span className="text-[10px] text-emerald-400/80 font-mono">Online • Powered by RSN</span>
+                <span className="font-sans text-sm font-bold text-white block">Ask about Salman</span>
+                <span className="text-[11px] text-mist">Quick answers, no sign-up</span>
               </div>
             </div>
             <button
@@ -158,7 +158,7 @@ export default function ChatWidget() {
                 <div
                   className={`max-w-[85%] rounded-2xl px-4 py-2.5 whitespace-pre-line leading-relaxed ${
                     msg.sender === "user"
-                      ? "bg-emerald-500 text-black font-medium rounded-br-none"
+                      ? "bg-marigold text-harbour font-medium rounded-br-none"
                       : "bg-white/10 text-gray-200 border border-white/5 rounded-bl-none"
                   }`}
                 >
@@ -171,9 +171,9 @@ export default function ChatWidget() {
             {isTyping && (
               <div className="flex justify-start">
                 <div className="bg-white/10 text-gray-200 border border-white/5 rounded-2xl rounded-bl-none px-4 py-3 flex gap-1.5 items-center">
-                  <span className="w-2 h-2 bg-emerald-400 rounded-full animate-bounce [animation-delay:-0.3s]"></span>
-                  <span className="w-2 h-2 bg-emerald-400 rounded-full animate-bounce [animation-delay:-0.15s]"></span>
-                  <span className="w-2 h-2 bg-emerald-400 rounded-full animate-bounce"></span>
+                  <span className="w-2 h-2 bg-marigold rounded-full animate-bounce [animation-delay:-0.3s]"></span>
+                  <span className="w-2 h-2 bg-marigold rounded-full animate-bounce [animation-delay:-0.15s]"></span>
+                  <span className="w-2 h-2 bg-marigold rounded-full animate-bounce"></span>
                 </div>
               </div>
             )}
@@ -186,7 +186,7 @@ export default function ChatWidget() {
               <button
                 key={label}
                 onClick={() => handleSend(q)}
-                className="px-3 py-1 rounded-full bg-white/5 hover:bg-white/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap transition-all"
+                className="px-3 py-1 rounded-full bg-white/5 hover:bg-white/10 text-marigold border border-marigold/30 whitespace-nowrap transition-all"
               >
                 {label}
               </button>
@@ -206,11 +206,11 @@ export default function ChatWidget() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask anything..."
-              className="flex-1 bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:border-emerald-500 transition-colors"
+              className="flex-1 bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:border-marigold transition-colors"
             />
             <button
               type="submit"
-              className="bg-emerald-500 text-black px-4 py-2 rounded-xl text-sm font-semibold hover:bg-emerald-400 transition-colors"
+              className="bg-marigold text-harbour px-4 py-2 rounded-xl text-sm font-semibold hover:bg-[#FFC933] transition-colors"
             >
               Send
             </button>
@@ -221,7 +221,7 @@ export default function ChatWidget() {
       {/* Floating Toggle Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-12 h-12 rounded-full bg-emerald-500 text-black shadow-lg flex items-center justify-center hover:scale-110 transition-transform duration-300"
+        className="w-12 h-12 rounded-full bg-marigold text-harbour shadow-lg flex items-center justify-center hover:scale-110 transition-transform duration-300"
         aria-label="Toggle Chat"
       >
         💬

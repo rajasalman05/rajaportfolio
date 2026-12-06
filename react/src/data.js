@@ -32,6 +32,7 @@ export const PROJECTS = [
   {
     category: "Web",
     title: "EGC Educational Guidance Center",
+    kind: "Website · Django",
     desc: "A modern educational platform with a student portal, digital resources and centralized academic management, live at egccenter.site.",
     tags: ["Python", "Django", "PostgreSQL", "Supabase Storage", "Bootstrap"],
     image: img("media/projects/egc_logo_kylmgd"),
@@ -42,6 +43,7 @@ export const PROJECTS = [
   {
     category: "App",
     title: "WaterLink Water Supply App",
+    kind: "Mobile app · Flutter",
     desc: "A water supply platform that connects customers with water vendors through one convenient digital marketplace.",
     tags: ["Flutter", "Dart", "Firebase", "REST API", "UI/UX"],
     image: img("media/projects/IMG-20260119-WA0013_p6x5m9"),
@@ -51,6 +53,7 @@ export const PROJECTS = [
   {
     category: "Web",
     title: "Sparkle & Shine",
+    kind: "Website · Bootstrap",
     desc: "A modern cleaning services website built to showcase professional services and generate customer inquiries.",
     tags: ["HTML5", "CSS3", "JavaScript", "Bootstrap", "UI/UX"],
     image: img("media/projects/Sparkle_and_shine_standee_mockup_grkf3m"),
@@ -60,6 +63,7 @@ export const PROJECTS = [
   {
     category: "E-commerce",
     title: "Raja Store",
+    kind: "Online store · Shopify",
     desc: "An e-commerce store designed for product discovery, shopping and customer engagement.",
     tags: ["Shopify", "Liquid", "HTML5", "CSS3", "JavaScript"],
     image: img("media/projects/OIP_xtk9ig"),
@@ -120,4 +124,17 @@ export const PROCESS_STEPS = [
   { num: "02", title: "Design", desc: "Wireframes move to full Figma screens using real content, reviewed together." },
   { num: "03", title: "Develop", desc: "Build in short cycles with staging links so you see progress every week." },
   { num: "04", title: "Launch & support", desc: "Deploy, monitor, and stay on for fixes and iteration after launch." },
+];
+
+export const SERVICES = [
+  { title: "Websites and web apps", desc: "Django and React sites for schools, shops and services. Fast to load, easy to update, deployed and looked after." },
+  { title: "Interface design", desc: "Screens designed in Figma with your real content, then built to match what you approved." },
+  { title: "Online stores", desc: "Storefronts, checkout and inventory dashboards that hold up on a busy day." },
+  { title: "Brand and graphics", desc: "Logo, colours and type that stay consistent from a business card to the web app." },
+];
+
+export const TOOLBOX = [
+  { label: "Build", text: "Django, Python, PostgreSQL, Supabase, React, JavaScript, Flutter, Firebase, Shopify, WordPress, Git and GitHub, Render" },
+  { label: "Design", text: "Figma, UI and UX design, wireframes and prototypes, responsive layouts, graphic design" },
+  { label: "Also", text: "Data science, AI chatbots, SQL, MS Office, and teaching web design and IT" },
 ];

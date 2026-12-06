@@ -4,32 +4,17 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: "#05070a",
-        surface: "#0d1219",
-        fg: "#e7ecf2",
-        "fg-dim": "#94a1b3",
-        "fg-faint": "#5c6779",
-        brand: {
-          teal: "#2dd4c4",
-          cyan: "#22d3ee",
-          magenta: "#e23fd1",
-          violet: "#a855f7",
-        },
+        harbour: "#0A1F44",
+        deep: "#061431",
+        marigold: "#FFB703",
+        chili: "#E63946",
+        chalk: "#EAF0FF",
+        mist: "#9FB3D9",
       },
       fontFamily: {
-        display: ['"Space Grotesk"', "sans-serif"],
-        sans: ["Inter", "sans-serif"],
-        mono: ['"JetBrains Mono"', "monospace"],
+        sans: ['"Bricolage Grotesque"', "system-ui", "sans-serif"],
+        urdu: ['"Noto Nastaliq Urdu"', "serif"],
       },
-      backgroundImage: {
-        "grad-primary": "linear-gradient(120deg, #2dd4c4, #22d3ee)",
-        "grad-accent": "linear-gradient(120deg, #22d3ee, #e23fd1)",
-      },
-      boxShadow: {
-        "glow-teal": "0 0 40px -8px rgba(45,212,196,.45)",
-        "glow-magenta": "0 0 40px -8px rgba(226,63,209,.4)",
-      },
-      scale: { 108: "1.08" },
     },
   },
   plugins: [],
